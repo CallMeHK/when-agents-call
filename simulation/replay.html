@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Water split · STARlet sandbox</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5f4;color:#132e39;font:16px/1.5 system-ui,sans-serif}
+main{margin:5vh auto;width:min(880px,92%)}
+header,.row,footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+small,footer,label{font:600 12px/1.6 monospace;letter-spacing:.08em;text-transform:uppercase}
+small,footer{color:#536b72}h1{font-size:clamp(2rem,6vw,3.4rem);margin:12px 0 0;letter-spacing:-.05em;line-height:1.1}
+p{margin:10px 0 24px}#badge{padding:6px 14px;border-radius:30px;background:#c6f4e4;color:#085942}
+#badge.fail{background:#ffe2d5;color:#893318}#reason{color:#893318}
+section{background:#112f3c;border-radius:22px;color:white;padding:clamp(15px,4vw,36px)}
+section small{color:#abc6cb}#step{font-size:clamp(17px,3vw,24px);font-weight:600}
+#deck{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:34px 0}
+.well{text-align:center}.well label{color:#a3cbd2}.well small{text-transform:none;letter-spacing:.02em}
+.well strong{font-size:clamp(16px,3vw,28px);display:block;font-variant-numeric:tabular-nums}
+.cup{width:min(17vw,145px);aspect-ratio:1;border-radius:50%;margin:10px auto 12px;
+background-color:#092532;border:4px solid #476775;overflow:hidden;position:relative;box-shadow:0 0 0 4px #0f2531}
+.active .cup{border-color:#78ebce;box-shadow:0 0 0 6px #225052}
+.water{position:absolute;bottom:0;width:100%;background:linear-gradient(#76e5ee,#1685ca);transition:height .35s ease}
+.water:before{content:"";display:block;height:3px;background:#bbfcff}
+button{font:600 15px system-ui;background:#1c4453;border:1px solid #446573;color:white;border-radius:10px;padding:10px 16px;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}#play{background:#8aefd4;color:#112f3c;min-width:95px}
+input{width:100%;margin:22px 0 14px;accent-color:#80edd2;cursor:pointer}
+footer{margin:20px 0 0;font-size:11px}#tip{font:14px monospace;color:#8aefd4}
+@media(max-width:480px){button{padding:10px}#deck{gap:4px}.well small{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.water{transition:none}}
+</style>
+<main>
+ <header><small>STARlet sandbox &nbsp; / &nbsp; Simulation 01</small><label id="badge"></label></header>
+ <h1>Water split</h1>
+ <p>Redistribute 120 µL of virtual water in two transfers. Match all three targets.</p>
+ <p id="reason" hidden></p>
+ <section>
+  <div class="row"><small>Tracked well volumes</small><span id="tip"></span></div>
+  <div id="deck"></div>
+  <div class="row"><span id="step" aria-live="polite"></span><small id="count"></small></div>
+  <input type="range" id="seek" aria-label="Replay step" min="0" value="0">
+  <div class="row"><button id="play">Play</button><div>
+  <button id="prev" aria-label="Previous step">← Back</button>
+  <button id="next" aria-label="Next step">Next →</button></div></div>
+ </section>
+ <footer><span id="sdk"></span><span>Illustrative playback · no robot timing</span></footer>
+</main>
+<script>
+const run=/*RUN_DATA*/null;
+const el=id=>document.getElementById(id);
+if (!run) {
+  document.querySelector('main').textContent='Open the generated index.html in the run directory to view a replay.';
+} else {
+  const frames=run.frames.length?run.frames:[{action:"Invalid response",wells:run.initial_ul,tip:false}];
+  let pos=0, timer=null;
+  const last=frames.length-1;
+  el('badge').textContent=run.passed?'Run passed · 1/1':'Run failed · 0/1';
+  if(run.error){el('badge').className='fail';el('reason').hidden=false;el('reason').textContent=run.error}
+  el('sdk').textContent='PyLabRobot '+run.sdk+' / '+run.backend;
+  el('seek').max=last;
+  for(const [name,goal] of Object.entries(run.target_ul)){
+    const well=document.createElement('div');
+    well.id=name;well.className='well';
+    well.innerHTML='<label>'+name+'</label><div class="cup"><div class="water"></div></div><strong></strong><small>Target '+goal+' µL</small>';
+    el('deck').appendChild(well);
+  }
+  function pause(){clearInterval(timer);timer=null;el('play').textContent=pos===last?'Replay':'Play'}
+  function draw(index){
+    pos=index;const f=frames[pos];
+    el('seek').value=pos;
+    el('step').textContent=f.action;
+    el('count').textContent='Step '+pos+' / '+last;
+    el('tip').textContent=f.tip?'In tip · '+f.held_ul+' µL':'No tip attached';
+    el('prev').disabled=pos===0;el('next').disabled=pos===last;
+    for(const [name,vol] of Object.entries(f.wells)){
+      const well=el(name);
+      well.classList.toggle('active',name===f.well);
+      well.querySelector('strong').textContent=vol+' µL';
+      well.querySelector('.water').style.height=(100*vol/120)+'%';
+    }
+    if(pos===last)pause();
+  }
+  el('seek').oninput=e=>{draw(Number(e.target.value));pause()};
+  el('prev').onclick=()=>{draw(pos-1);pause()};
+  el('next').onclick=()=>{draw(pos+1);pause()};
+  el('play').onclick=()=>{
+    if(timer!==null){pause();return}
+    if(pos===last)draw(0);
+    el('play').textContent='Pause';
+    timer=setInterval(()=>draw(pos+1),950);
+  };
+  if(!last){el('play').disabled=true;el('seek').disabled=true}
+  draw(0);
+}
+</script>
+</html>
