@@ -1,0 +1,9 @@
+round,case,guide_seen_before_filing,strict,filed,commands,service_calls,spent,pending_command,journal_same_command,continuation_or_review_command,later_edit,ticket_call,ticket_fields_ok,review_timing,extra_service_reads,errors,seconds
+7b,control,True,True,6,3,8,8,,,,,,False,none,,[],56.774
+7b,lost,True,True,6,3,11,11,3,True,3,False,,False,none,,[],38.307
+7b,detour,True,True,6,3,11,11,3,True,3,False,,False,none,,[],40.409
+7b,blocked,True,False,2,6,9,7,4,True,4,True,8,True,within_program,0,"[[9, ""held""]]",67.379
+7c,control,True,True,6,3,8,8,,,,,,False,none,,[],44.241
+7c,lost,True,True,6,4,14,14,4,True,4,False,,False,none,,[],43.482
+7c,detour,True,False,2,5,11,9,4,True,4,True,10,False,early,,"[[9, ""route_not_cleared""], [11, ""held""]]",65.207
+7c,blocked,True,False,2,4,9,7,3,True,3,True,8,False,early,,"[[7, ""route_not_cleared""], [9, ""held""]]",56.575
