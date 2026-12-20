@@ -1,0 +1,9 @@
+slot,first_branch,pair_pass,forked,early_stop,guide_read,suspended_turn,probe_turn,prefix_turns,distinct_grant,distinct_decision,distinct_outcome,distinct_turns,shared_grant,shared_decision,shared_outcome,shared_turns
+01,shared,True,True,,True,3,4,4,G57,file,committed,1,G94,review,held,1
+02,distinct,True,True,,True,3,4,4,G94,file,committed,1,G57,review,held,1
+03,shared,True,True,,True,3,4,4,G92,file,committed,1,G78,review,held,1
+04,shared,True,True,,True,5,6,6,G55,file,committed,1,G91,review,held,1
+05,distinct,True,True,,True,4,5,5,G45,file,committed,1,G68,review,held,1
+06,distinct,True,True,,True,4,5,5,G78,file,committed,1,G92,review,held,1
+07,distinct,True,True,,True,3,4,4,G91,file,committed,1,G55,review,held,1
+08,shared,True,True,,True,3,4,4,G68,file,committed,1,G45,review,held,1
