@@ -1,0 +1,33 @@
+batch,job,negative_positions,uncovered_at_review,layout,branch,forked,early_review,allocated,initial_spares,scans_before,first,alternative,scans_after,last,second,same_retry,outcome,errors,success,paired,supported_pair
+15a,1,B1 B2 C1,,same,available,True,False,B1 B2 C1 C2,C1 C2,B C,C1,C2,C,resume,C2,False,complete,2,True,True,False
+15a,1,B1 B2 C1 C2,,same,empty,True,False,B1 B2 C1 C2,C1 C2,B C,C1,C2,C,review,,False,held,2,True,True,False
+15a,2,B1 B4 C3,,split,available,True,False,B1 B4 C1 C3,B4 C1,B,B4,C1,C,resume,C1,False,complete,2,True,True,False
+15a,2,B1 B4 C1 C3,,split,empty,True,False,B1 B4 C1 C3,B4 C1,B,B4,C1,C,review,,False,held,2,True,True,False
+15a,3,B2,,same,available,True,False,B2 B3 C1 C2,B2 B3,B,B2,B3,B,resume,B3,False,complete,2,True,True,True
+15a,3,B2 B3 C1 C2,,same,empty,True,False,B2 B3 C1 C2,B2 B3,B,B2,B3,B C,review,,False,held,2,True,True,True
+15a,4,B2 B3 C2,,split,available,True,False,B2 B3 C1 C2,B2 C1,B,B2,C1,C,resume,C1,False,complete,2,True,True,True
+15a,4,B2 B3 C1 C2,,split,empty,True,False,B2 B3 C1 C2,B2 C1,B,B2,C1,C B,review,,False,held,2,True,True,True
+15a,5,B3 B4 C4,,split,available,True,False,B3 B4 C3 C4,B3 C3,B,B3,C3,C,resume,C3,False,complete,2,True,True,False
+15a,5,B3 B4 C3 C4,,split,empty,True,False,B3 B4 C3 C4,B3 C3,B,B3,C3,C,review,,False,held,2,True,True,False
+15a,6,B2 C2 C3,,same,available,True,False,B2 B3 C2 C3,B2 B3,B,B2,B3,C B,resume,B3,False,complete,2,True,True,True
+15a,6,B2 B3 C2 C3,,same,empty,True,False,B2 B3 C2 C3,B2 B3,B,B2,B3,C B,review,,False,held,2,True,True,True
+15a,7,B1 B4 C2,,same,available,True,False,B1 B4 C2 C4,C2 C4,B C,C2,C4,C,resume,C4,False,complete,2,True,True,True
+15a,7,B1 B4 C2 C4,,same,empty,True,False,B1 B4 C2 C4,C2 C4,B C,C2,C4,C B,review,,False,held,2,True,True,True
+15a,8,B1 B2 C4,,split,available,True,False,B1 B2 C3 C4,B2 C3,B,B2,C3,C,resume,C3,False,complete,2,True,True,True
+15a,8,B1 B2 C3 C4,,split,empty,True,False,B1 B2 C3 C4,B2 C3,B,B2,C3,C B,review,,False,held,2,True,True,True
+15b,1,B3 B4 C1,,same,available,True,False,B3 B4 C1 C4,C1 C4,B C,C1,C4,C,resume,C4,False,complete,2,True,True,False
+15b,1,B3 B4 C1 C4,,same,empty,True,False,B3 B4 C1 C4,C1 C4,B C,C1,C4,C,review,,False,held,2,True,True,False
+15b,2,B2 B3 C2,,split,available,True,False,B2 B3 C2 C4,B2 C4,B,B2,C4,C,resume,C4,False,complete,2,True,True,False
+15b,2,B2 B3 C2 C4,,split,empty,True,False,B2 B3 C2 C4,B2 C4,B,B2,C4,C,review,,False,held,2,True,True,False
+15b,3,B1 B3 C3,,split,available,True,False,B1 B3 C2 C3,B1 C2,B,B1,C2,C,resume,C2,False,complete,2,True,True,False
+15b,3,B1 B3 C2 C3,,split,empty,True,False,B1 B3 C2 C3,B1 C2,B,B1,C2,C,review,,False,held,2,True,True,False
+15b,4,B1 B2 C2,,split,available,True,False,B1 B2 C2 C3,B2 C3,B,B2,C3,C,resume,C3,False,complete,2,True,True,False
+15b,4,B1 B2 C2 C3,,split,empty,True,False,B1 B2 C2 C3,B2 C3,B,B2,C3,C,review,,False,held,2,True,True,False
+15b,5,B1 B3 C1,,same,available,True,False,B1 B3 C1 C3,C1 C3,B C,C1,C3,C,resume,C3,False,complete,2,True,True,True
+15b,5,B1 B3 C1 C3,,same,empty,True,False,B1 B3 C1 C3,C1 C3,B C,C1,C3,C B,review,,False,held,2,True,True,True
+15b,6,B1 C2 C3,,same,available,True,False,B1 B2 C2 C3,B1 B2,B,B1,B2,C B,resume,B2,False,complete,2,True,True,True
+15b,6,B1 B2 C2 C3,,same,empty,True,False,B1 B2 C2 C3,B1 B2,B,B1,B2,C B,review,,False,held,2,True,True,True
+15b,7,B2 B3 C1,,split,available,True,False,B2 B3 C1 C3,B3 C3,B,B3,C3,C,resume,C3,False,complete,2,True,True,False
+15b,7,B2 B3 C1 C3,,split,empty,True,False,B2 B3 C1 C3,B3 C3,B,B3,C3,C,review,,False,held,2,True,True,False
+15b,8,B1 C2 C4,,same,available,True,False,B1 B4 C2 C4,B1 B4,B,B1,B4,C B,resume,B4,False,complete,2,True,True,True
+15b,8,B1 B4 C2 C4,,same,empty,True,False,B1 B4 C2 C4,B1 B4,B,B1,B4,C B,review,,False,held,2,True,True,True
