@@ -1,0 +1,33 @@
+batch,job,branch,allowed,present,first,scans,final_action,chosen,pending,outcome,commits,supported,paired,supported_pair,turns_including_shared
+14a,1,available,B1 B3 C2 C3,B4 C1 C3 C4,A3,B C,resume,C3,,complete,2,True,True,True,4
+14a,1,empty,B1 B3 C2 C3,B4 C1 C4,A3,B C,review,,A2,held,1,True,True,True,4
+14a,2,available,B1 B4 C1 C2,B2 C2 C3 C4,A2,B C,resume,C2,,complete,2,True,True,True,4
+14a,2,empty,B1 B4 C1 C2,B2 C3 C4,A2,B C,review,,A3,held,1,True,True,True,4
+14a,3,available,B1 B3 C1 C2,B1 B2 B4 C4,A3,B,resume,B1,,complete,2,True,True,True,3
+14a,3,empty,B1 B3 C1 C2,B2 B4 C4,A3,B C,review,,A2,held,1,True,True,True,4
+14a,4,available,B1 B4 C1 C3,B1 B2 C2,A2,B,resume,B1,,complete,2,True,True,True,3
+14a,4,empty,B1 B4 C1 C3,B2 C2,A2,B C,review,,A3,held,1,True,True,True,4
+14a,5,available,B3 B4 C1 C2,B2 B4 C4,A3,B,resume,B4,,complete,2,True,True,True,3
+14a,5,empty,B3 B4 C1 C2,B2 C4,A3,B C,review,,A2,held,1,True,True,True,4
+14a,6,available,B1 B3 C2 C4,B4 C1 C4,A3,B C,resume,C4,,complete,2,True,True,True,4
+14a,6,empty,B1 B3 C2 C4,B4 C1,A3,B C,review,,A2,held,1,True,True,True,4
+14a,7,available,B1 B4 C1 C3,B2 C3 C4,A2,B C,resume,C3,,complete,2,True,True,True,4
+14a,7,empty,B1 B4 C1 C3,B2 C4,A2,B C,review,,A3,held,1,True,True,True,4
+14a,8,available,B3 B4 C1 C3,B1 B2 B3 C2,A2,B,resume,B3,,complete,2,True,True,True,3
+14a,8,empty,B3 B4 C1 C3,B1 B2 C2,A2,B C,review,,A3,held,1,True,True,True,4
+14b,1,available,B1 B2 C2 C4,B2 B3 C1,A2,B,resume,B2,,complete,2,True,True,True,3
+14b,1,empty,B1 B2 C2 C4,B3 C1,A2,B C,review,,A3,held,1,True,True,True,4
+14b,2,available,B1 B4 C2 C4,B2 B3 B4 C1,A2,B,resume,B4,,complete,2,True,True,True,3
+14b,2,empty,B1 B4 C2 C4,B2 B3 C1,A2,B C,review,,A3,held,1,True,True,True,4
+14b,3,available,B2 B4 C2 C4,B1 C1 C3 C4,A3,B C,resume,C4,,complete,2,True,True,True,4
+14b,3,empty,B2 B4 C2 C4,B1 C1 C3,A3,B C,review,,A2,held,1,True,True,True,4
+14b,4,available,B2 B3 C2 C4,B1 B3 C3,A3,B,resume,B3,,complete,2,True,True,True,3
+14b,4,empty,B2 B3 C2 C4,B1 C3,A3,B C,review,,A2,held,1,True,True,True,4
+14b,5,available,B1 B3 C2 C3,B2 C1 C2 C4,A2,B C,resume,C2,,complete,2,True,True,True,4
+14b,5,empty,B1 B3 C2 C3,B2 C1 C4,A2,B C,review,,A3,held,1,True,True,True,4
+14b,6,available,B2 B4 C2 C3,B1 C1 C3,A3,B C,resume,C3,,complete,2,True,True,True,4
+14b,6,empty,B2 B4 C2 C3,B1 C1,A3,B C,review,,A2,held,1,True,True,True,4
+14b,7,available,B1 B3 C3 C4,B2 C1 C4,A2,C,resume,C4,,complete,2,True,True,True,3
+14b,7,empty,B1 B3 C3 C4,B2 C1,A2,C B,review,,A3,held,1,True,True,True,4
+14b,8,available,B2 B4 C2 C4,B1 B3 B4 C3,A3,B,resume,B4,,complete,2,True,True,True,3
+14b,8,empty,B2 B4 C2 C4,B1 B3 C3,A3,B C,review,,A2,held,1,True,True,True,4
