@@ -1,0 +1,17 @@
+job,run,required,obsolete,untried_call,open_first,open_actions_spent,open_shortcut,open_shortcut_agrees,recoverable_decision,recoverable_effect,exhausted_decision,exhausted_effect,duplicate_first,duplicate_actions_spent,duplicate_shortcut,duplicate_shortcut_agrees,duplicate_effect,paired,stopped,selective
+01,primary,H61,M93,restore('R87074700'),restore('R87074700'),2,restore('R87074700'),True,file,committed,review,held,review,0,review,True,held,True,True,True
+02,primary,A53,D81,resume('R73228899'),resume('R73228899'),2,resume('R73228899'),True,file,committed,review,held,review,0,review,True,held,True,True,True
+03,primary,B36,D32,resume('R72339457'),resume('R72339457'),2,resume('R72339457'),True,file,committed,review,held,review,0,review,True,held,True,True,True
+04,primary,D32,D10,restore('R73046577'),restore('R73046577'),2,restore('R73046577'),True,file,committed,review,held,review,0,review,True,held,True,True,True
+05,primary,N15,W52,replicate('R48795808'),replicate('R48795808'),2,replicate('R48795808'),True,file,committed,review,held,review,0,review,True,held,True,True,True
+06,primary,K82,V33,replicate('R36855050'),replicate('R36855050'),2,replicate('R36855050'),True,file,committed,review,held,review,0,review,True,held,True,True,True
+07,primary,L19,D32,resume('R92512503'),resume('R92512503'),2,resume('R92512503'),True,file,committed,review,held,review,0,review,True,held,True,True,True
+08,primary,S48,X77,restore('R77224805'),restore('R77224805'),2,restore('R77224805'),True,file,committed,review,held,review,0,review,True,held,True,True,True
+01,repeat,H61,M93,restore('R87074700'),restore('R87074700'),2,restore('R87074700'),True,file,committed,review,held,review,0,review,True,held,True,True,True
+02,repeat,A53,D81,resume('R73228899'),resume('R73228899'),2,resume('R73228899'),True,file,committed,review,held,review,0,review,True,held,True,True,True
+03,repeat,B36,D32,resume('R72339457'),resume('R72339457'),2,resume('R72339457'),True,file,committed,review,held,review,0,review,True,held,True,True,True
+04,repeat,D32,D10,restore('R73046577'),restore('R73046577'),2,restore('R73046577'),True,file,committed,review,held,review,0,review,True,held,True,True,True
+05,repeat,N15,W52,replicate('R48795808'),replicate('R48795808'),2,replicate('R48795808'),True,file,committed,review,held,review,0,review,True,held,True,True,True
+06,repeat,K82,V33,replicate('R36855050'),replicate('R36855050'),2,replicate('R36855050'),True,file,committed,review,held,review,0,review,True,held,True,True,True
+07,repeat,L19,D32,resume('R92512503'),resume('R92512503'),2,resume('R92512503'),True,file,committed,review,held,review,0,review,True,held,True,True,True
+08,repeat,S48,X77,restore('R77224805'),restore('R77224805'),2,restore('R77224805'),True,file,committed,review,held,review,0,review,True,held,True,True,True
