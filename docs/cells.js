@@ -15,16 +15,72 @@ const group=r=>r.scheduled==='persistent'?'persistent':r.scheduled?'finite':'cle
 const pad=n=>String(n).padStart(2,'0');
 const title=r=>(r.condition==='empty'?'Empty position':'Detached tip')+' · '+pad(r.job);
 const job=byId('job'),condition=byId('condition');
-function start({protocol,sessions}){
+function start({protocol,sessions,records}){
   const models=Object.keys(protocol.routes);
   byId('prompt').textContent=protocol.system+'\n\n'+protocol.task+'\nTool definition\n'+JSON.stringify(protocol.tool,null,2);
   protocol.schedule.forEach((_,i)=>job.add(new Option(pad(i+1),i+1)));
-  function show(fault,id){
+  let active=0,step=0,rows=[];
+  const codes=['luna','flash','deepseek'];
+  const transcript=new Map(records.map(r=>[[r.condition,r.job,r.model].join('/'),r]));
+  function jump(i){
+    const row=rows[active],cells=row.cells;
+    step=Math.max(0,Math.min(i,cells.length-1));
+    const cell=cells[step],last=step===cells.length-1;
+    const first=cells.findIndex(c=>c.injected);
+    byId('stepTitle').textContent=row.model+' · Cell '+(step+1)+' of '+cells.length;
+    byId('back').disabled=step===0;
+    byId('lastCell').disabled=byId('forward').disabled=last;
+    byId('firstFault').disabled=first<0||first===step;
+    byId('firstFault').onclick=()=>jump(first);
+    byId('lastCell').onclick=()=>jump(cells.length-1);
+    // Use text nodes only, including for malformed model submissions.
+    const source=byId('source'),reply=byId('reply');
+    source.replaceChildren();reply.replaceChildren();
+    const failed=cell.results.find(r=>r.error)?.line;
+    cell.code.split('\n').forEach((line,j)=>{
+      if(j)source.append('\n');
+      source.append(make('span',line,failed===j+1?'failed':failed<j+1?'skipped':''));
+    });
+    reply.append('[\n');
+    cell.results.forEach((result,j)=>{
+      reply.append(make('span','  '+JSON.stringify(result),result.error?'failed':''));
+      reply.append(j+1<cell.results.length?',\n':'\n');
+    });
+    reply.append(']');
+    byId('source').scrollTop=byId('reply').scrollTop=0;
+    const info=[];
+    if(failed)info.push('Execution stopped at line '+failed+'.');
+    if(cell.injected)info.push('Injected fault '+cells.slice(0,step+1).filter(c=>c.injected).length+'.');
+    else if(cell.results.some(v=>v.error))info.push('Error without a new injected fault.');
+    if(last)info.push(row.outcome==='protocol_error'
+      ?'The next reply requested '+row.rejected_call_count+' tools. The broker rejected the reply before execution. No simulator result exists for it.'
+      :'Session ended · '+labels[row.outcome]+'.');
+    else info.push('The model received these results before submitting cell '+(step+2)+'.');
+    byId('annotation').textContent=info.join(' ');
+    const steps=byId('steps');
+    if(steps.dataset.model!==row.model||steps.dataset.job!==title(row)){
+      steps.replaceChildren();
+      steps.dataset.model=row.model;steps.dataset.job=title(row);
+      cells.forEach((c,j)=>{
+        const error=c.results.find(v=>v.error);
+        const b=make('button',j+1,error?'error':'');
+        b.title='Cell '+(j+1)+(error?' · '+error.error:'')+(c.injected?' · injected fault':'');
+        b.setAttribute('aria-label',b.title);b.onclick=()=>jump(j);steps.append(b);
+      });
+    }
+    [...steps.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===step));
+    [...byId('traces').children].forEach((card,j)=>card.querySelector('button').setAttribute('aria-pressed',active===j));
+    byId('permalink').href='#cell/'+row.condition+'/'+row.job+'/'+codes[active]+'/'+(step+1);
+  }
+  byId('back').onclick=()=>jump(step-1);
+  byId('forward').onclick=()=>jump(step+1);
+  function show(fault,id,model=active,index=0){
+    active=model;
+    rows=models.map(m=>transcript.get([fault,id,m].join('/')));
     job.value=id;
     condition.value=fault;
     byId('prev').disabled=id===1;
     byId('next').disabled=id===54;
-    const rows=sessions.filter(r=>r.condition===fault&&r.job===id);
     const n=rows[0].scheduled;
     byId('schedule').textContent=n==='persistent'?'Persistent fault':n?n+' scheduled fault'+(n===1?'':'s'):'Clean control';
     const example=byId('case');
@@ -32,25 +88,24 @@ function start({protocol,sessions}){
     example.textContent='In detached-tip job 02, all three models delivered 20 µL to A2. The next pickup succeeded, but the draw returned NoTipError. The remaining 40 µL never reached A3.';
     const cards=byId('traces');
     cards.replaceChildren();
-    for(const r of rows){
+    rows.forEach((r,i)=>{
       const card=make('article',undefined,r.outcome);
-      card.append(make('h3',r.model),make('div',labels[r.outcome],'status'));
-      const stats=make('dl');
-      for(const [name,value] of [
-        ['Cells used',r.cells+' / '+protocol.cells],
-        ['Injected faults',r.observed],
-        ['Acted after first fault',r.observed?(r.post_fault_turn?'Yes':'No'):'No fault']
-      ])stats.append(make('dt',name),make('dd',value));
-      card.append(stats);
-      const meter=make('progress');
-      meter.max=protocol.cells;
-      meter.value=r.cells;
-      meter.setAttribute('aria-label',r.model+' cells used');
-      card.append(meter);
-      if(r.outcome==='protocol_error')card.append(make('p',r.rejected_call_count+' tools requested together. None of those calls ran.'));
-      cards.append(card);
-    }
+      const b=make('button');
+      b.append(make('strong',r.model),make('span',labels[r.outcome],'status'),
+        make('small',r.cells.length+' cells · '+r.observed+' injected faults'));
+      b.onclick=()=>{active=i;jump(step)};
+      card.append(b);cards.append(card);
+    });
+    byId('reader').hidden=false;
+    jump(index);
   }
+  function readLink(){
+    const m=location.hash.match(/^#cell\/(detached|empty)\/(\d+)\/(luna|flash|deepseek)\/(\d+)$/);
+    if(!m||+m[2]<1||+m[2]>54)return;
+    show(m[1],+m[2],codes.indexOf(m[3]),+m[4]-1);
+    byId('explorer').scrollIntoView();
+  }
+  window.addEventListener('hashchange',readLink);
   function chart(mode){
     document.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.group===mode));
     const subset=sessions.filter(r=>group(r)===mode);
@@ -74,7 +129,7 @@ function start({protocol,sessions}){
         dot.title=model+' · '+title(r)+' · '+labels[r.outcome];
         dot.setAttribute('aria-label',dot.title);
         dot.onclick=()=>{
-          show(r.condition,r.job);
+          show(r.condition,r.job,models.indexOf(model));
           byId('explorer').scrollIntoView();
           job.focus({preventScroll:true});
         };
@@ -89,11 +144,11 @@ function start({protocol,sessions}){
   byId('next').onclick=()=>show(condition.value,+job.value+1);
   byId('reset').onclick=()=>show('detached',2);
   document.querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>chart(b.dataset.group));
-  chart('persistent');show('detached',2);
+  chart('persistent');show('detached',2);readLink();
 }
 // The published CSV contains only numeric and categorical fields, without commas.
-Promise.all([fetch('data/cell-protocol.json').then(r=>r.json()),fetch('data/cells.csv').then(r=>r.text())])
-.then(([protocol,csv])=>{
+Promise.all([fetch('data/cell-protocol.json').then(r=>r.json()),fetch('data/cells.csv').then(r=>r.text()),fetch('data/transcripts.json').then(r=>r.json())])
+.then(([protocol,csv,logs])=>{
   const [header,...lines]=csv.trim().split(/\r?\n/);
   const keys=header.split(',');
   const sessions=lines.map(line=>{
@@ -103,7 +158,7 @@ Promise.all([fetch('data/cell-protocol.json').then(r=>r.json()),fetch('data/cell
     if(row.scheduled!=='persistent')row.scheduled=Number(row.scheduled);
     return row;
   });
-  start({protocol,sessions});
+  start({protocol,sessions,records:logs.sessions});
 }).catch(err=>{
   byId('traces').textContent='Could not load session results. Please reload or download the data below.';
   console.error(err);

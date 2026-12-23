@@ -33,3 +33,22 @@ for (model, schedule, fault), totals in counts.items():
     assert totals.total() == (size if fault == 'both' else size // 2)
     print(model, schedule, fault, dict(totals))
 print('Cells', sum(int(r['cells']) for r in rows))
+
+published = json.loads((data / 'transcripts.json').read_text())['sessions']
+index = {(r['model'], r['condition'], r['job']): r for r in published}
+assert len(index) == len(published) == len(rows)
+for row in rows:
+    record = index[row['model'], row['condition'], int(row['job'])]
+    assert set(record) == {'model', 'condition', 'job', 'scheduled', 'observed',
+                           'outcome', 'rejected_call_count', 'cells'}
+    for name in ('scheduled', 'observed', 'outcome', 'rejected_call_count'):
+        assert str(record[name]) == row[name]
+    cells = record['cells']
+    assert len(cells) == int(row['cells'])
+    assert sum(c['injected'] for c in cells) == record['observed']
+    assert any(c['injected'] for c in cells[:-1]) == bool(int(row['post_fault_turn']))
+    for cell in cells:
+        assert set(cell) == {'code', 'results', 'injected'}
+        assert isinstance(cell['code'], str) and isinstance(cell['injected'], bool)
+        assert all(set(reply) <= {'line', 'error', 'message', 'result'} for reply in cell['results'])
+print('Verified transcript coverage and scoring labels.')

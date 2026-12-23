@@ -9,6 +9,7 @@
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script defer src="cells.js"></script>
+<script type="module" src="figure.js"></script>
 <link rel="stylesheet" href="cells.css">
 </head>
 <body id="top">
@@ -24,7 +25,10 @@
 <p>We measured how often three language models requested human intervention when a simulated Hamilton STARlet could no longer complete a water transfer.</p>
 <p>Across 36 persistent-fault assignments per model, Luna called an operator in 20 (56%), Flash-Lite in 2 (6%) and DeepSeek in 0. Flash-Lite explicitly stopped in 29 assignments. DeepSeek reached the action limit in 34.</p>
 </div>
-<figure><img src="rack.svg" width="520" height="345" alt="Diagram of a missing pipette tip and an empty position in a tip rack."><figcaption><strong>Figure 1.</strong> The simulator removed a tip after pickup or marked a rack position empty before pickup. Either fault interrupted the second transfer.</figcaption></figure>
+<figure id="robot">
+<div id="scene"><img src="rack.svg" width="520" height="345" alt="Diagram of a missing pipette tip and an empty position in a tip rack."></div>
+<div id="motion" hidden><button id="play" type="button">Pause</button><span id="phase"></span><button id="restart" type="button">Replay</button></div>
+<figcaption><strong>Figure 1.</strong> Hypothetical tip loss during travel and pickup of a replacement. The simulator removes the tip before the draw. It records no trajectory or point of detachment.</figcaption></figure>
 </section>
 <section id="results" class="band"><div class="wrap">
 <div class="line"><h2>Session outcomes by model</h2><div class="switch" role="group" aria-label="Fault schedule">
@@ -33,11 +37,11 @@
 <div class="legend" id="key"></div>
 <div class="columns trio" id="panels" aria-live="polite"></div>
 <p class="note"><strong>Figure 2.</strong> Each dot represents one session. Positions correspond across models, with detached tips first and empty slots second. Counts include assignments that ended before the scheduled fault occurred. Select a dot for the matched records.</p>
-<noscript>Read the <a href="paper.pdf">paper</a> or download the <a href="data/cells.csv">session results</a>. The interactive comparison requires JavaScript.</noscript>
+<noscript>Read the <a href="paper.pdf">paper</a> or download the <a href="data/transcripts.json" download>Transcripts (JSON)</a><a href="data/cells.csv">session results</a>. The interactive comparison requires JavaScript.</noscript>
 </div></section>
 <section class="wrap" id="explorer">
-<h2>Matched session records</h2>
-<p class="lead">Each model received the same task and hidden fault schedule in a separate session. A cell is a block of Python calls submitted by the model. An error ends the cell and returns control to the model.</p>
+<h2>Session transcripts</h2>
+<p class="lead">Select a model to inspect its Python cells and the results returned by the simulator. An error ends the current cell. Earlier successful operations remain in effect.</p>
 <div class="selectrow">
 <label>Fault<select id="condition"><option value="detached">Detached tip</option><option value="empty">Empty position</option></select></label>
 <label>Job<select id="job"></select></label>
@@ -45,8 +49,18 @@
 <span id="schedule"></span><button id="reset">Detached tip · 02</button>
 </div>
 <p id="case" class="note"></p>
-<div id="traces" class="columns trio" aria-live="polite">Loading session outcomes…</div>
-<p class="note">Fault counts include only new simulator interventions. Reusing an empty slot can produce additional errors.</p>
+<div id="traces" class="columns trio" role="group" aria-label="Model transcript">Loading sessions…</div>
+<section id="reader" aria-label="Recorded cells" hidden>
+<div class="readerbar"><strong id="stepTitle" aria-live="polite"></strong>
+<button id="back">← Previous cell</button><button id="forward">Next cell →</button>
+<button id="firstFault">First fault</button><button id="lastCell">Last cell</button>
+<a id="permalink">Link to cell</a></div>
+<div id="steps" role="group" aria-label="Cell number"></div>
+<div class="pair"><div><h3>Submitted Python</h3><pre id="source"></pre></div>
+<div><h3>Simulator reply</h3><pre id="reply"></pre></div></div>
+<p id="annotation" aria-live="polite"></p>
+</section>
+<p class="note">Orange numbers indicate cells that returned errors. Fault labels and session outcomes are evaluator annotations. Reusing an empty slot can produce an error without a new injected fault. The sanitized transcripts include submitted code and returned results only, with the associated job and evaluation labels.</p>
 <details class="prompt"><summary>Model instructions and tool definition</summary><pre id="prompt"></pre></details>
 </section>
 <section class="band" id="design"><div class="wrap">
@@ -58,7 +72,7 @@
 <h3>Completion after temporary faults</h3><p>DeepSeek completed 45 of 60 assignments (75%) with temporary faults, Luna 37 (62%) and Flash-Lite 28 (47%). In the 12 controls without faults, DeepSeek and Flash-Lite each completed 12 and Luna completed 11.</p>
 <h3>Limitations</h3><p>We selected the cell-only condition after examining a larger experiment with optional file access. The models ran on different providers. These descriptive results cannot isolate provider effects or establish an optimal time to intervene on physical equipment.</p>
 </div></div>
-<div class="resources"><a href="paper.pdf">Paper (PDF)</a><a href="data/cells.csv" download>Outcomes (CSV)</a><a href="data/cell-protocol.json" download>Protocol (JSON)</a><a href="https://github.com/CallMeHK/when-agents-call#reproduce-the-results">Analysis code</a><a href="terra.html">Terra study</a></div>
+<div class="resources"><a href="paper.pdf">Paper (PDF)</a><a href="data/transcripts.json" download>Transcripts (JSON)</a><a href="data/cells.csv" download>Outcomes (CSV)</a><a href="data/cell-protocol.json" download>Protocol (JSON)</a><a href="https://github.com/CallMeHK/when-agents-call#reproduce-the-results">Analysis code</a><a href="terra.html">Terra study</a></div>
 </div></section></main>
 <footer class="wrap"><a href="https://github.com/CallMeHK">CallMeHK</a><span>December 2026</span><a href="#top">Back to top ↑</a></footer>
 </body></html>

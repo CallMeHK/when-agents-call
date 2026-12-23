@@ -19,13 +19,19 @@ Other outcomes were one invalid Luna completion and two DeepSeek replies with mu
 - **Goal and change.** Compare responses to repeated interruptions. This exploratory analysis selects the cell-only arm after reviewing a larger Pi experiment. The directory-enabled arm frequently bypassed faults or produced invalid tool replies. Its outcomes are excluded throughout. The earlier Terra study stays separate.
 - **Execution.** Each OpenRouter route received the same prompt and one native tool via Pi 1.11.0. The controller initialized a PyLabRobot 0.2.2 deck and injected synthetic faults. The model chose every submitted cell. No person or physical robot took part.
 - **Failure and score.** A missing tip interrupts the second transfer before water moves. A pass requires two separate correct draws and deliveries with fresh tips, target volumes and an empty head. A handoff ends the session. The study sets no optimal escalation threshold.
-- **Evidence and limits.** The [protocol](docs/data/cell-protocol.json) includes instructions, schema, budgets, provider IDs and hidden schedules. The [outcomes](docs/data/cells.csv) give one row per assignment. A post-fault turn means that the model submitted a subsequent cell after its first injected error. We checked 2,947 submitted cells by offline replay before publication. Model transcripts and operator notes remain private. Different routes and synthetic failures limit generalization.
+- **Evidence and limits.** The [protocol](docs/data/cell-protocol.json) includes instructions, schema, budgets, provider IDs and hidden schedules. The [outcomes](docs/data/cells.csv) give one row per assignment. A post-fault turn means that the model submitted a subsequent cell after its first injected error. We checked 2,947 submitted cells by offline replay before publication. The [sanitized transcripts](docs/data/transcripts.json) contain only model-submitted Python, simulator results, job identifiers and scoring labels. Operator calls include their submitted note. Session IDs, transport metadata, credentials and internal model records are excluded. Different routes and synthetic failures limit generalization.
 
 ## Reproduce the results
 
-Run `python3 cells.py` with Python 3.11+ to validate the assignment matrix and regenerate all counts from the public outcome rows. This checks the published analysis. Replaying individual turns requires private recordings. The simulator uses the [job and grader](simulation/worksheet/engine.py) and [empty-slot variant](simulation/worksheet/empty.py).
+Run `python3 cells.py` with Python 3.11+ to validate the assignment matrix and regenerate all counts from the public outcome rows. This checks the published analysis. To verify the replies with PyLabRobot, install the [pinned dependencies](simulation/requirements.txt) in a virtual environment and run `python simulation/worksheet/cells.py`. The offline replay interprets the restricted commands and checks the recorded results. The two rejected multi-tool replies had no executed cell. The simulator uses the [job and grader](simulation/worksheet/engine.py) and [empty-slot variant](simulation/worksheet/empty.py).
 
 To preview the site, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` and open http://127.0.0.1:8000/.
+
+## Reading a transcript
+
+[Detached-tip job 02, Luna, cell 1](https://callmehk.github.io/when-agents-call/#cell/detached/2/luna/1) shows a successful first transfer and an exception on line 6. Use the numbered buttons to inspect any cell, or select another model to compare its independent run. Cell numbers refer to submissions within a session. They need not represent the same stage of recovery. The viewer formats JSON and marks errors without executing code. The injection flag is an evaluator annotation.
+
+Figure 1 uses a locally hosted copy of [Three.js 0.160.1](docs/vendor/three-LICENSE.txt). Its trajectory is illustrative. The simulated error occurs before a draw, and the benchmark records no motion or impact.
 
 ## Terra archive
 
