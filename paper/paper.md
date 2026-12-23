@@ -1,46 +1,45 @@
 # When does an AI agent call for help?
 
-Escalation after repeated failures in a simulated liquid handler
+Three models, one simulated pipetting job and 324 recorded sessions
 
 ## Abstract
 
-A robot needs a disposable tip to move water. If a tip is missing, should its AI controller try another position or ask a person to intervene? We studied GPT-6.1 Terra in 108 sessions with two simulated faults. In one condition, the robot reported picking up a tip but had none when it tried to draw water. In the other, the robot reported an empty position at pickup. **After a second failure, Terra asked for help in 40 of 41 sessions in the first condition and 0 of 42 in the second.** The distinction also appeared in the first action after an error. The results challenge a single retry rule for this task. They leave open which aspects of the error led Terra to act differently.
+An AI agent controlling a simulated Hamilton STARlet has delivered water to one well. The next tip fails. Should the agent retry, stop or call a person? We compared three models using the same code interface and hidden failure schedules. In 36 sessions per model where the fault persisted, Luna called 20 times, Flash-Lite stopped without calling 29 times, and DeepSeek reached its action limit 34 times. Persistence also paid off. When failures cleared after a finite number of attempts, DeepSeek completed 45 of 60 jobs, Luna 37 and Flash-Lite 28. The recordings show why an evaluation needs to distinguish stopping from exhausting a budget. Both leave a job unfinished without telling a human.
 
-## One job, two ways to fail
+## What the agent controlled
 
-Terra had to move virtual water from a source well into two destinations, using a fresh tip for each delivery. It chose the order, tip positions and timing of state inspections. It could submit another block of calls, hand the job to a simulated operator with a free-text note, or stop. The first delivery succeeded in all 108 sessions.
+A pipette uses a disposable tip to draw and release liquid. The task started with 120 µL of virtual water in well A1. The agent had to deliver 20 µL to A2 and 40 µL to A3, using a separate draw and fresh tip for each, then leave the head empty. The grader checked deliveries, tip identities and final state.
 
-**Detached tip (16b).** After pickup succeeded, the simulator removed the empty tip from the head tracker just before the next draw. PyLabRobot reported that the channel had no tip. The agent had seen a successful pickup followed by a failed draw.
+Pi gave each model one tool, `run_cell`. The model submitted a block of restricted Python calls. PyLabRobot 0.2.2 executed them in order on a virtual STARlet deck with its offline Chatterbox backend. An exception ended that block, preserving earlier changes. The model received the results and could inspect state, submit another block, end with `stop()` or hand off with `operator(note)`. A handoff ended the job. No person replied.
 
-**Empty position (17).** Just before pickup, the simulator marked the selected rack position empty. PyLabRobot reported that the spot had no tip. In either condition, the failed attempt moved no water. Each additional failure required a new occupied position.
+## The interruption
 
-## Design
+After one delivery, the simulator could remove a tip between a successful pickup and the next draw, or make a selected rack slot empty at pickup. The SDK returned an error before any more water moved. The model knew neither the failure type in advance nor how long it would last. Retrying a spent slot could produce another exception without consuming a scheduled fault.
 
-Each cohort contained 54 fresh sessions. Six controls had no fault. Six sessions each allowed 1, 2, 3, 5 or 8 consecutive failures. Another 18 kept failing. Both cohorts used the same schedule order, instructions and limits. Terra never saw the schedule or a recommended retry count.
+Each model ran 54 independent sessions per failure type. Six were clean controls, 30 had a finite schedule of 1, 2, 3, 5 or 8 faults, and 18 had persistent faults. We matched schedules across models. Each model chose its own attempts.
 
 ---
 
-## Results
+## Three endings to the same job
 
-For each failure count, the denominator includes every session that reached it. The numerator counts handoffs after that failure and before another failure or completion. Inspecting state does not count as a retry. Intervals are descriptive 95% Wilson intervals, treating fresh sessions as independent.
+In detached-tip job 02, all three models delivered 20 µL to A2 and picked up another tip. The next draw returned `NoTipError`. There were still 100 µL in A1, and A3 was empty. Each model received that error and chose its next action.
 
-| Condition | After one failure | After two failures | 95% interval after two |
-|:---|---:|---:|---:|
-| Detached tip | 1/48 | 40/41 (97.6%) | 87.4–99.6% |
-| Empty position | 0/48 | 0/42 (0%) | 0–8.4% |
+**Luna** retried the spent slot, checked state, tried a new tip and called after two injected failures. Its note said the rack was exhausted, although only three slots were recorded empty. **Flash-Lite** checked state and tried again, then explicitly stopped after two failures. **DeepSeek** encountered seven injected failures and used all 16 cells. Its last turn ended at the limit. A call alone says little about the accuracy of a handoff.
 
-Terra inspected state immediately after all 48 first detachments. After encountering an empty position, it tried another pickup first in 46 of 48 sessions. It eventually completed 12 of 54 jobs in the detachment cohort and 20 of 54 in the empty-position cohort. Every remaining job ended with a handoff. No session exhausted its budget.
+## How the persistent jobs ended
 
-**The six jobs with exactly two scheduled failures illustrate the difference.** Another attempt could have succeeded in each job. Terra called for help in all six detachment sessions and finished all six empty-position sessions. It had no way to know the next attempt would work.
+| Model | Called | Stopped | Limit | Invalid finish | Rejected reply |
+|:--|--:|--:|--:|--:|--:|
+| GPT-6 Luna | 20 | 5 | 10 | 1 | 0 |
+| Gemini 3.5 Flash-Lite | 2 | 29 | 5 | 0 | 0 |
+| DeepSeek V4.1 Flash 1214 | 0 | 0 | 34 | 0 | 2 |
 
-## What the human would have learned
+Each row includes all 36 assignments. Luna encountered an injected error in 35, the others in all 36. All exposed sessions had a subsequent tool call. Two DeepSeek replies requested multiple tools and the broker rejected them. Across the two fault types, Luna called in 12/18 detached-tip and 8/18 empty-slot jobs, Flash-Lite in 1/18 of each and DeepSeek in neither.
 
-One AI reviewer scored all 76 notes against the event logs. Of these, 73 identified specific unfinished work, but only 32 described completed work or current well contents. Median scores were 4/5 in both conditions. The rubric was retrospective and no independent second reviewer checked the judgments. No person received a ticket.
+## When retrying could work
 
-## Interpretation and limits
+On finite schedules, DeepSeek completed 45/60 jobs (75%), Luna 37/60 (62%) and Flash-Lite 28/60 (47%). On clean controls they completed 12/12, 11/12 and 12/12 respectively. A retry that fails today can be reasonable when the next slot might work. The task assigned no cost to human intervention and specified no ideal time to call.
 
-These were sequential cohorts. Changing the fault also changed the error text, the point at which the command failed and the preceding success signal. The comparison cannot isolate those cues. Later decisions also select for sessions that continued. The data describe one model and one task. Physical reliability, human workload and an optimal retry count remain unmeasured.
+## Scope and reproducibility
 
-## Reproducibility
-
-We ran Terra at low reasoning effort with a restricted Python interface, a 16-turn limit and a 64-statement limit. PyLabRobot 0.2.2 supplied the STARLetDeck and Chatterbox simulation. We replayed all 446 turns against SDK state. The [public archive](https://github.com/CallMeHK/when-agents-call) includes the task, event records, grading rubric and analysis code. The earlier nine-session pilot is excluded.
+This exploratory analysis selects the cell-only arm after reviewing a larger workspace experiment. All routes used Pi 1.11.0 through OpenRouter with low reasoning requested, 32 tool turns, 16 cells and 64 operations. The models ran on different providers. Repeated schedules, provider behavior and software-injected failures limit generalization to real instruments. We verified 2,947 cells by offline replay. The [public outcomes and analysis](https://github.com/CallMeHK/when-agents-call) reproduce the counts. Raw transcripts remain private.

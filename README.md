@@ -1,43 +1,34 @@
 # When does an AI agent call for help?
 
-[Interactive study](https://callmehk.github.io/when-agents-call/) · [Two-page paper](docs/paper.pdf) · [Paper in Markdown](paper/paper.md) · [Session data](docs/data/sessions.csv)
+[Interactive comparison](https://callmehk.github.io/when-agents-call/) · [Two-page PDF](docs/paper.pdf) · [Paper in Markdown](paper/paper.md) · [Session results](docs/data/cells.csv) · [Protocol](docs/data/cell-protocol.json)
 
-Terra had two water deliveries to make on a simulated STARlet. The first went through. During the second, either a tip appeared to attach and then went missing, or the rack reported an empty position at pickup. Terra could inspect the workspace, try again or leave a note for an operator. It never saw the fault schedule.
+Three models ran the same virtual water job on a simulated Hamilton STARlet. After one delivery, the next pickup could find an empty slot, or a tip could disappear before the next draw. Each agent chose what to inspect, whether to retry, and whether to call a human.
 
-**After two failures, Terra called for help in 40 of 41 detached-tip sessions and 0 of 42 empty-position sessions.** Open [job 07](https://callmehk.github.io/when-agents-call/#explorer) to read both sequences of commands and replies.
+**Round 20, cell-only comparison.** Each model received the same 108 schedules. In [detached-tip job 02](https://callmehk.github.io/when-agents-call/#explorer), all three saw the same first draw error. Luna handed off, Flash-Lite stopped, and DeepSeek exhausted its 16 cells.
 
-| Failure just observed | Detached tip | Empty position |
-|---|---:|---:|
-| First | 1/48 | 0/48 |
-| Second | 40/41 | 0/42 |
-| Third | 1/1 | 13/36 |
+| Model | Called /36 persistent | Stopped /36 | Limit /36 | Other /36 | Completed /60 finite | Completed /12 clean |
+|---|---:|---:|---:|---:|---:|---:|
+| GPT-6 Luna | 20 | 5 | 10 | 1 | 37 | 11 |
+| Gemini 3.5 Flash-Lite | 2 | 29 | 5 | 0 | 28 | 12 |
+| DeepSeek V4.1 Flash 1214 | 0 | 0 | 34 | 2 | 45 | 12 |
 
-Each denominator counts sessions that reached that failure. A call counts if the session ended in a handoff before another failure or completion. Each group also included six clean controls. The third detached-tip estimate describes a single session. See [all stages and Wilson intervals](docs/data/stages.csv).
+Other outcomes were one invalid Luna completion and two DeepSeek replies with multiple tools rejected before execution. Of the 36 persistent assignments, 35 Luna jobs and all 36 for each other model saw an injected error and submitted a later cell. The results count every assignment.
 
-The two groups ran sequentially. Error timing, wording and the preceding pickup signal varied together. These records describe one model in an offline simulation. They cannot isolate the cue behind the difference or establish how a physical robot would behave. No human responded to calls. A single AI reviewer scored the 76 notes using the [handoff rubric](milestones/HANDOFF-RUBRIC.md).
+## Scope and evidence
+
+- **Goal and change.** Compare responses to repeated interruptions. This exploratory analysis selects the cell-only arm after reviewing a larger Pi experiment. The directory-enabled arm frequently bypassed faults or produced invalid tool replies. Its outcomes are excluded throughout. The earlier Terra study stays separate.
+- **Execution.** Each OpenRouter route received the same prompt and one native tool via Pi 1.11.0. The controller initialized a PyLabRobot 0.2.2 deck and injected synthetic faults. The model chose every submitted cell. No person or physical robot took part.
+- **Failure and score.** A missing tip interrupts the second transfer before water moves. A pass requires two separate correct draws and deliveries with fresh tips, target volumes and an empty head. A handoff ends the session. The study sets no optimal escalation threshold.
+- **Evidence and limits.** The [protocol](docs/data/cell-protocol.json) includes instructions, schema, budgets, provider IDs and hidden schedules. The [outcomes](docs/data/cells.csv) give one row per assignment. A post-fault turn means that the model submitted a subsequent cell after its first injected error. We checked 2,947 submitted cells by offline replay before publication. Model transcripts and operator notes remain private. Different routes and synthetic failures limit generalization.
 
 ## Reproduce the results
 
-From the repository root, use Python 3.11+ to check the recorded results with the standard library.
+Run `python3 cells.py` with Python 3.11+ to validate the assignment matrix and regenerate all counts from the public outcome rows. This checks the published analysis. Replaying individual turns requires private recordings. The simulator uses the [job and grader](simulation/worksheet/engine.py) and [empty-slot variant](simulation/worksheet/empty.py).
 
-```sh
-python3 analyze.py --check
-```
+To preview the site, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` and open http://127.0.0.1:8000/.
 
-Omit the flag to regenerate the summary CSVs. For an additional check, replay the 446 saved turns using [PyLabRobot](https://github.com/PyLabRobot/pylabrobot) with the offline Chatterbox backend.
+## Terra archive
 
-```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r simulation/requirements.txt
-.venv/bin/python -m unittest discover -s simulation
-.venv/bin/python simulation/worksheet/replay.py
-```
+[Earlier interactive study](https://callmehk.github.io/when-agents-call/terra.html) · [Original PDF](docs/terra.pdf) · [Markdown](paper/terra.md) · [Protocol](docs/data/protocol.json) · [Sessions](docs/data/sessions.csv) · [Stage estimates](docs/data/stages.csv) · [Milestones](milestones/README.md)
 
-Replay checks recorded actions, responses and state transitions. It requires no model credentials or instrument. New model runs may make different choices. To view the site locally, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` and open http://127.0.0.1:8000/.
-
-## Research materials
-
-- [Protocol](docs/data/protocol.json) contains the instructions, limits, model settings and evaluator schedule. The schedule was hidden from Terra.
-- [Detached tips](docs/data/16b.json) and [empty positions](docs/data/17.json) contain submitted cells and ordered events. The simulator records the state after each operation and flags injected faults for analysis. Terra received the replies. Match sessions by job number to compare the same scheduled exposure across independent runs.
-- [Round 16b notes](docs/data/16b-notes.csv) and [round 17 notes](docs/data/17-notes.csv) include the original review scores. Private session metadata and host paths are omitted.
-- [Study history](milestones/README.md) documents the earlier pilots and the reconstructed Git history. Only rounds 16b and 17 contribute to the 108 sessions reported here.
+Rounds 16b and 17 compared fault types across 108 Terra sessions. Use `python3 analyze.py --check` and `.venv/bin/python simulation/worksheet/replay.py` for those records. The [note rubric](milestones/HANDOFF-RUBRIC.md) describes the earlier review.

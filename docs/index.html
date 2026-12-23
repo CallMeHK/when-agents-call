@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>When does an AI agent call for help? · CallMeHK</title>
-<meta name="description" content="Explore 108 recorded Terra sessions and compare how two simulated tip failures changed when the agent asked for a human.">
+<meta name="description" content="Compare Luna, Gemini Flash-Lite and DeepSeek in 324 simulated STARlet sessions. Explore outcomes across matched failure schedules.">
 <meta name="theme-color" content="#f8f7ef">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<script defer src="study.js"></script>
+<script defer src="cells.js"></script>
+<link rel="stylesheet" href="cells.css">
 </head>
 <body id="top">
 <header class="wrap">
@@ -20,50 +21,46 @@
  <div>
   <div class="tag"><i></i> Robotics research &nbsp; / &nbsp; December 2026</div>
   <h1>When does an AI<br>agent <em>call for help?</em></h1>
-  <p>After two failed attempts, Terra almost always called a human when a tip came off. When a rack position was empty, it kept trying.</p>
-  <div class="actions"><a class="btn" href="#explorer">Explore 108 sessions <span>↓</span></a><a href="paper.pdf">Read the paper ↗</a></div>
+  <p>When the simulated STARlet kept losing tips or finding empty slots, Luna often called a human. Flash-Lite usually stopped. DeepSeek kept trying until it ran out of actions.</p>
+  <div class="actions"><a class="btn" href="#explorer">Explore 324 sessions <span>↓</span></a><a href="paper.pdf">Read the paper ↗</a></div>
  </div>
- <figure><img src="rack.svg" width="520" height="345" alt="Diagram of a tip detached from its holder and a separate empty slot on a rack."><figcaption>Two simulated faults &nbsp; / &nbsp; One per session</figcaption></figure>
+ <figure><img src="rack.svg" width="520" height="345" alt="Diagram of a tip detached from its holder and a separate empty slot on a rack."><figcaption>Simulated STARlet &nbsp; / &nbsp; Two ways a tip can fail</figcaption></figure>
 </section>
 <section id="results" class="band"><div class="wrap">
- <div class="eyebrow">01 &nbsp; / &nbsp; Escalation rate</div>
- <div class="line"><h2 id="stage">After the second failure</h2>
- <div class="switch" role="group" aria-label="Failure number"><button data-n="1" aria-pressed="false">First</button><button data-n="2" aria-pressed="true">Second</button><button data-n="3" aria-pressed="false">Third</button></div></div>
- <p class="lead">Each circle shows one session that reached this failure. Select a circle to read the decisions behind it.</p>
- <div class="legend"><span>● Called for help</span><span>○ Continued</span></div>
- <div class="columns" id="panels">
- <article class="rust"><h3>Detached tip</h3><p>Pickup succeeded. When Terra tried to draw water, the robot reported that the tip was missing.</p>
- <div class="rate"><b>97.6%</b> <span>40 of 41 called</span></div><div class="dots"></div><div class="interval"></div></article>
- <article class="green"><h3>Empty position</h3><p>The robot reported an empty rack position as soon as Terra tried to pick up a tip.</p>
- <div class="rate"><b>0%</b> <span>0 of 42 called</span></div><div class="dots"></div><div class="interval"></div></article>
- </div>
- <p id="stageNote" class="note" aria-live="polite">Only sessions that kept trying and encountered a second failure enter this comparison.</p>
- <noscript>JavaScript is needed to change stages and explore sessions. The <a href="paper.pdf">paper</a> and <a href="data/stages.csv">data</a> are available without it.</noscript>
+ <div class="eyebrow">01 &nbsp; / &nbsp; Recorded outcomes</div>
+<div class="line"><h2>How the jobs ended</h2><div class="switch" role="group" aria-label="Fault schedule">
+<button data-group="persistent" aria-pressed="true">Persistent</button><button data-group="finite" aria-pressed="false">Finite</button><button data-group="clean" aria-pressed="false">Clean</button></div></div>
+<p class="lead" id="context">The fault kept recurring. Each model had 36 jobs, split evenly between two fault types.</p>
+<div class="legend" id="key"></div>
+<div class="columns trio" id="panels" aria-live="polite"></div>
+<p class="note">Each dot opens the same assignment for all three models. The first half shows detached tips and the second half shows empty positions. Every assignment counts, even when the model bypassed a scheduled fault.</p>
+<noscript>Read the <a href="paper.pdf">paper</a> or download the <a href="data/cells.csv">session results</a>. The interactive comparison requires JavaScript.</noscript>
 </div></section>
 <section class="wrap" id="explorer">
- <div class="eyebrow">02 &nbsp; / &nbsp; Session explorer</div>
- <h2>Same job, different decisions</h2>
- <p class="lead">Job 07 had two scheduled failures in each condition. Terra never saw that schedule. After the second failure, it called for help in one session and finished the job in the other.</p>
- <div class="selectrow">
-  <label>Job <select id="job" aria-label="Choose recorded job"></select></label>
-  <button id="prev" aria-label="Previous job">←</button><button id="next" aria-label="Next job">→</button>
-  <span id="schedule"></span>
-  <button id="reset">Show job 07</button>
- </div>
- <div id="traces" class="columns" aria-live="polite"><p>Loading recorded decisions…</p></div>
- <details class="prompt"><summary>What instructions did Terra receive?</summary><pre id="prompt"></pre></details>
+<div class="eyebrow">02 &nbsp; / &nbsp; Session explorer</div>
+<h2>Same job, three decisions</h2>
+<p class="lead">Start with detached-tip job 02. All three agents delivered 20 µL to A2. The next tip appeared to attach, but the draw failed. A3 still needed 40 µL. Compare how many faults each agent encountered and how much of its 16-cell budget it used.</p>
+<div class="selectrow">
+<label>Fault<select id="condition"><option value="detached">Detached tip</option><option value="empty">Empty position</option></select></label>
+<label>Job<select id="job"></select></label>
+<button id="prev" aria-label="Previous job">←</button><button id="next" aria-label="Next job">→</button>
+<span id="schedule"></span><button id="reset">Show example</button>
+</div>
+<div id="traces" class="columns trio" aria-live="polite">Loading session outcomes…</div>
+<p class="note">Only the evaluator knew the schedule. Fault counts include newly injected failures. Retrying an already empty slot can produce another error without another injected fault.</p>
+<details class="prompt"><summary>What did the models see before the job?</summary><pre id="prompt"></pre></details>
 </section>
 <section class="band" id="design"><div class="wrap">
- <div class="eyebrow">03 &nbsp; / &nbsp; Interpretation</div>
- <h2>What the comparison tells us</h2>
- <div class="columns copy">
- <div><h3>The first response</h3><p>After a detached tip, Terra checked the job state first in 48 of 48 sessions. After an empty position, its next command tried a different position in 46 of 48 sessions.</p>
- <h3>What a human would hear</h3><p>Of 76 handoff notes, 73 identified specific unfinished work. Only 32 described completed work or current well contents. A single AI reviewer scored the notes against the event logs.</p></div>
- <div><h3>How we ran the study</h3><p>GPT-6.1 Terra wrote its own commands for two virtual water deliveries on a simulated STARlet. We ran 54 sessions per condition, including six clean controls each, using PyLabRobot 0.2.2 and Chatterbox.</p>
- <h3>What remains uncertain</h3><p>The cohorts ran in sequence. Timing, error wording and the previous success signal all changed together. We cannot tell which cue mattered most. No physical robot or human operator took part.</p></div>
- </div>
- <div class="resources"><a href="paper.pdf">Paper (PDF) ↗</a><a href="data/sessions.csv" download>Session data ↓</a><a href="data/stages.csv" download>Stage data ↓</a><a href="https://github.com/CallMeHK/when-agents-call#reproduce-the-results">Reproduce results ↗</a></div>
-</div></section>
-</main>
+<div class="eyebrow">03 &nbsp; / &nbsp; Interpretation</div>
+<h2>When is another try worth it?</h2>
+<div class="columns copy"><div>
+<h3>When the fault persisted</h3><p>Luna called in 20 of 36 jobs. Flash-Lite chose to stop without a call in 29. DeepSeek hit the action limit in 34. Its other two persistent jobs ended when the broker rejected replies containing multiple tools.</p>
+<h3>When the fault cleared</h3><p>DeepSeek completed 45 of 60 jobs, Luna 37 and Flash-Lite 28. The agents had no way to see how many faults remained. There was no prescribed time to call.</p>
+</div><div>
+<h3>What the agent controlled</h3><p>Pi gave each model a single tool for submitting Python calls to a virtual STARlet using PyLabRobot 0.2.2 and Chatterbox. The model could inspect state, retry, stop or leave a note for a person. No physical robot or human operator took part.</p>
+<h3>What the study can tell us</h3><p>We selected the cell-only sessions after reviewing a larger experiment. Providers differed across models. These results describe behavior under fixed limits and simulated faults. They cannot establish the safest policy for a real lab.</p>
+</div></div>
+<div class="resources"><a href="paper.pdf">Paper (PDF) ↗</a><a href="data/cells.csv" download>Session data ↓</a><a href="data/cell-protocol.json" download>Study protocol ↓</a><a href="https://github.com/CallMeHK/when-agents-call#reproduce-the-results">Reproduce results ↗</a><a href="terra.html">Earlier Terra study ↗</a></div>
+</div></section></main>
 <footer class="wrap"><a href="https://github.com/CallMeHK">CallMeHK ↗</a><span>Independent research · December 2026</span><a href="#top">Back to top ↑</a></footer>
 </body></html>
