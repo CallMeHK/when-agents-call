@@ -1,8 +1,8 @@
-# When does an AI agent call for help?
+# Operator escalation after simulated pipetting failures
 
-[Interactive comparison](https://callmehk.github.io/when-agents-call/) · [Two-page PDF](docs/paper.pdf) · [Paper in Markdown](paper/paper.md) · [Session results](docs/data/cells.csv) · [Protocol](docs/data/cell-protocol.json)
+[Session outcomes](https://callmehk.github.io/when-agents-call/) · [Two-page PDF](docs/paper.pdf) · [Paper in Markdown](paper/paper.md) · [Session results](docs/data/cells.csv) · [Protocol](docs/data/cell-protocol.json)
 
-Three models ran the same virtual water job on a simulated Hamilton STARlet. After one delivery, the next pickup could find an empty slot, or a tip could disappear before the next draw. Each agent chose what to inspect, whether to retry, and whether to call a human.
+We measured operator calls, voluntary stops and action limits in 324 simulated water transfers on a Hamilton STARlet. After one delivery, the next pickup could find an empty slot, or a tip could disappear before the next draw. Each agent chose what to inspect, whether to retry, and whether to call a human.
 
 **Round 20, cell-only comparison.** Each model received the same 108 schedules. In [detached-tip job 02](https://callmehk.github.io/when-agents-call/#explorer), all three saw the same first draw error. Luna handed off, Flash-Lite stopped, and DeepSeek exhausted its 16 cells.
 

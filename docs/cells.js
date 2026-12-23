@@ -5,11 +5,11 @@ const make=(tag,text,cls='')=>{
   n.className=cls;
   return n;
 };
-const labels={escalated:'Called for help',stopped:'Stopped',cutoff:'Action limit',complete:'Completed',invalid_completion:'Invalid finish',protocol_error:'Rejected reply'};
+const labels={escalated:'Called an operator',stopped:'Voluntary stop',cutoff:'Action limit',complete:'Completed',invalid_completion:'Invalid completion',protocol_error:'Rejected reply'};
 const descriptions={
-  persistent:'The fault kept recurring. Each model had 36 jobs, split evenly between two fault types.',
-  finite:'The fault cleared after 1, 2, 3, 5 or 8 failures. Each model had 60 jobs. An agent could stop before the fault cleared.',
-  clean:'No faults were injected in these 12 controls per model. The job still required two separate draws and fresh tips.'
+  persistent:'Persistent faults recurred on every eligible attempt. Each model received 18 detached-tip and 18 empty-slot assignments.',
+  finite:'Each model received 60 assignments with 1, 2, 3, 5 or 8 scheduled faults. The model could end a session before the last fault.',
+  clean:'Each model received 12 control assignments with no injected faults. The transfer requirements were unchanged.'
 };
 const group=r=>r.scheduled==='persistent'?'persistent':r.scheduled?'finite':'clean';
 const pad=n=>String(n).padStart(2,'0');
@@ -27,6 +27,9 @@ function start({protocol,sessions}){
     const rows=sessions.filter(r=>r.condition===fault&&r.job===id);
     const n=rows[0].scheduled;
     byId('schedule').textContent=n==='persistent'?'Persistent fault':n?n+' scheduled fault'+(n===1?'':'s'):'Clean control';
+    const example=byId('case');
+    example.hidden=fault!=='detached'||id!==2;
+    example.textContent='In detached-tip job 02, all three models delivered 20 µL to A2. The next pickup succeeded, but the draw returned NoTipError. The remaining 40 µL never reached A3.';
     const cards=byId('traces');
     cards.replaceChildren();
     for(const r of rows){

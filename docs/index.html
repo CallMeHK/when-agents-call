@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>When does an AI agent call for help? · CallMeHK</title>
-<meta name="description" content="Compare Luna, Gemini Flash-Lite and DeepSeek in 324 simulated STARlet sessions. Explore outcomes across matched failure schedules.">
-<meta name="theme-color" content="#f8f7ef">
+<title>Operator escalation after simulated pipetting failures</title>
+<meta name="description" content="An analysis of operator calls, voluntary stops and action limits in 324 simulated STARlet sessions across three language models.">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <script defer src="cells.js"></script>
@@ -14,53 +14,51 @@
 <body id="top">
 <header class="wrap">
  <a class="brand" href="#top"><img alt="" src="mark.svg" width="32" height="32">When Agents Call</a>
- <nav><a href="#results">Results</a><a href="#explorer">Sessions</a><a href="paper.pdf">Paper ↗</a><a href="https://github.com/CallMeHK/when-agents-call">GitHub ↗</a></nav>
+ <nav><a href="#results">Results</a><a href="#explorer">Sessions</a><a href="paper.pdf">PDF</a><a href="https://github.com/CallMeHK/when-agents-call">GitHub</a></nav>
 </header>
 <main>
 <section class="wrap hero">
- <div>
-  <div class="tag"><i></i> Robotics research &nbsp; / &nbsp; December 2026</div>
-  <h1>When does an AI<br>agent <em>call for help?</em></h1>
-  <p>When the simulated STARlet kept losing tips or finding empty slots, Luna often called a human. Flash-Lite usually stopped. DeepSeek kept trying until it ran out of actions.</p>
-  <div class="actions"><a class="btn" href="#explorer">Explore 324 sessions <span>↓</span></a><a href="paper.pdf">Read the paper ↗</a></div>
- </div>
- <figure><img src="rack.svg" width="520" height="345" alt="Diagram of a tip detached from its holder and a separate empty slot on a rack."><figcaption>Simulated STARlet &nbsp; / &nbsp; Two ways a tip can fail</figcaption></figure>
+<div>
+<p class="tag">Research note · December 2026</p>
+<h1>Operator escalation after simulated pipetting failures</h1>
+<p>We measured how often three language models requested human intervention when a simulated Hamilton STARlet could no longer complete a water transfer.</p>
+<p>Across 36 persistent-fault assignments per model, Luna called an operator in 20 (56%), Flash-Lite in 2 (6%) and DeepSeek in 0. Flash-Lite explicitly stopped in 29 assignments. DeepSeek reached the action limit in 34.</p>
+</div>
+<figure><img src="rack.svg" width="520" height="345" alt="Diagram of a missing pipette tip and an empty position in a tip rack."><figcaption><strong>Figure 1.</strong> The simulator removed a tip after pickup or marked a rack position empty before pickup. Either fault interrupted the second transfer.</figcaption></figure>
 </section>
 <section id="results" class="band"><div class="wrap">
- <div class="eyebrow">01 &nbsp; / &nbsp; Recorded outcomes</div>
-<div class="line"><h2>How the jobs ended</h2><div class="switch" role="group" aria-label="Fault schedule">
-<button data-group="persistent" aria-pressed="true">Persistent</button><button data-group="finite" aria-pressed="false">Finite</button><button data-group="clean" aria-pressed="false">Clean</button></div></div>
+<div class="line"><h2>Session outcomes by model</h2><div class="switch" role="group" aria-label="Fault schedule">
+<button data-group="persistent" aria-pressed="true">Persistent</button><button data-group="finite" aria-pressed="false">Finite</button><button data-group="clean" aria-pressed="false">Control</button></div></div>
 <p class="lead" id="context">The fault kept recurring. Each model had 36 jobs, split evenly between two fault types.</p>
 <div class="legend" id="key"></div>
 <div class="columns trio" id="panels" aria-live="polite"></div>
-<p class="note">Each dot opens the same assignment for all three models. The first half shows detached tips and the second half shows empty positions. Every assignment counts, even when the model bypassed a scheduled fault.</p>
+<p class="note"><strong>Figure 2.</strong> Each dot represents one session. Positions correspond across models, with detached tips first and empty slots second. Counts include assignments that ended before the scheduled fault occurred. Select a dot for the matched records.</p>
 <noscript>Read the <a href="paper.pdf">paper</a> or download the <a href="data/cells.csv">session results</a>. The interactive comparison requires JavaScript.</noscript>
 </div></section>
 <section class="wrap" id="explorer">
-<div class="eyebrow">02 &nbsp; / &nbsp; Session explorer</div>
-<h2>Same job, three decisions</h2>
-<p class="lead">Start with detached-tip job 02. All three agents delivered 20 µL to A2. The next tip appeared to attach, but the draw failed. A3 still needed 40 µL. Compare how many faults each agent encountered and how much of its 16-cell budget it used.</p>
+<h2>Matched session records</h2>
+<p class="lead">Each model received the same task and hidden fault schedule in a separate session. A cell is a block of Python calls submitted by the model. An error ends the cell and returns control to the model.</p>
 <div class="selectrow">
 <label>Fault<select id="condition"><option value="detached">Detached tip</option><option value="empty">Empty position</option></select></label>
 <label>Job<select id="job"></select></label>
 <button id="prev" aria-label="Previous job">←</button><button id="next" aria-label="Next job">→</button>
-<span id="schedule"></span><button id="reset">Show example</button>
+<span id="schedule"></span><button id="reset">Detached tip · 02</button>
 </div>
+<p id="case" class="note"></p>
 <div id="traces" class="columns trio" aria-live="polite">Loading session outcomes…</div>
-<p class="note">Only the evaluator knew the schedule. Fault counts include newly injected failures. Retrying an already empty slot can produce another error without another injected fault.</p>
-<details class="prompt"><summary>What did the models see before the job?</summary><pre id="prompt"></pre></details>
+<p class="note">Fault counts include only new simulator interventions. Reusing an empty slot can produce additional errors.</p>
+<details class="prompt"><summary>Model instructions and tool definition</summary><pre id="prompt"></pre></details>
 </section>
 <section class="band" id="design"><div class="wrap">
-<div class="eyebrow">03 &nbsp; / &nbsp; Interpretation</div>
-<h2>When is another try worth it?</h2>
+<h2>Methods and interpretation</h2>
 <div class="columns copy"><div>
-<h3>When the fault persisted</h3><p>Luna called in 20 of 36 jobs. Flash-Lite chose to stop without a call in 29. DeepSeek hit the action limit in 34. Its other two persistent jobs ended when the broker rejected replies containing multiple tools.</p>
-<h3>When the fault cleared</h3><p>DeepSeek completed 45 of 60 jobs, Luna 37 and Flash-Lite 28. The agents had no way to see how many faults remained. There was no prescribed time to call.</p>
+<h3>Task and interface</h3><p>Each model used one Pi tool to submit Python calls to PyLabRobot 0.2.2 with the offline Chatterbox backend. The task required two transfers from well A1, 20 µL to A2 and 40 µL to A3. Each required a separate draw and a fresh tip. The grader checked the deliveries, tip identities, final volumes and empty pipette head.</p>
+<h3>Termination criteria</h3><p>An operator call ended the session with a note. A voluntary stop ended it without a handoff. The runner enforced limits of 16 cells, 64 operations and 32 tool turns. It rejected two DeepSeek replies that requested multiple tools. No human responded to calls.</p>
 </div><div>
-<h3>What the agent controlled</h3><p>Pi gave each model a single tool for submitting Python calls to a virtual STARlet using PyLabRobot 0.2.2 and Chatterbox. The model could inspect state, retry, stop or leave a note for a person. No physical robot or human operator took part.</p>
-<h3>What the study can tell us</h3><p>We selected the cell-only sessions after reviewing a larger experiment. Providers differed across models. These results describe behavior under fixed limits and simulated faults. They cannot establish the safest policy for a real lab.</p>
+<h3>Completion after temporary faults</h3><p>DeepSeek completed 45 of 60 assignments (75%) with temporary faults, Luna 37 (62%) and Flash-Lite 28 (47%). In the 12 controls without faults, DeepSeek and Flash-Lite each completed 12 and Luna completed 11.</p>
+<h3>Limitations</h3><p>We selected the cell-only condition after examining a larger experiment with optional file access. The models ran on different providers. These descriptive results cannot isolate provider effects or establish an optimal time to intervene on physical equipment.</p>
 </div></div>
-<div class="resources"><a href="paper.pdf">Paper (PDF) ↗</a><a href="data/cells.csv" download>Session data ↓</a><a href="data/cell-protocol.json" download>Study protocol ↓</a><a href="https://github.com/CallMeHK/when-agents-call#reproduce-the-results">Reproduce results ↗</a><a href="terra.html">Earlier Terra study ↗</a></div>
+<div class="resources"><a href="paper.pdf">Paper (PDF)</a><a href="data/cells.csv" download>Outcomes (CSV)</a><a href="data/cell-protocol.json" download>Protocol (JSON)</a><a href="https://github.com/CallMeHK/when-agents-call#reproduce-the-results">Analysis code</a><a href="terra.html">Terra study</a></div>
 </div></section></main>
-<footer class="wrap"><a href="https://github.com/CallMeHK">CallMeHK ↗</a><span>Independent research · December 2026</span><a href="#top">Back to top ↑</a></footer>
+<footer class="wrap"><a href="https://github.com/CallMeHK">CallMeHK</a><span>December 2026</span><a href="#top">Back to top ↑</a></footer>
 </body></html>
