@@ -5,11 +5,19 @@ const make=(tag,text,cls='')=>{
   n.className=cls;
   return n;
 };
-const labels={escalated:'Called an operator',stopped:'Voluntary stop',cutoff:'Action limit',complete:'Completed',invalid_completion:'Invalid completion',protocol_error:'Rejected reply'};
+const outcomes={
+  escalated:['Called an operator','The model requested human help and left a note. The session ended before anyone replied.'],
+  stopped:['Stopped without calling','The model chose to end the unfinished job without requesting help.'],
+  cutoff:['Cut off at 16 cells','The job was still unfinished after the last permitted code submission. The runner ended the session.'],
+  complete:['Completed correctly','The model made both transfers with separate tips, reached the target volumes and left the pipette head empty.'],
+  invalid_completion:['Failed the transfer checks','The final volumes were correct, but the model broke a transfer rule, such as drawing water from the wrong well.'],
+  protocol_error:['Reply rejected','The model submitted multiple tool calls in one reply. Only one was allowed. The runner ended the session without executing them.']
+};
+const labels=Object.fromEntries(Object.entries(outcomes).map(([key,[name]])=>[key,name]));
 const descriptions={
-  persistent:'Persistent faults recurred on every eligible attempt. Each model received 18 detached-tip and 18 empty-slot assignments.',
-  finite:'Each model received 60 assignments with 1, 2, 3, 5 or 8 scheduled faults. The model could end a session before the last fault.',
-  clean:'Each model received 12 control assignments with no injected faults. The transfer requirements were unchanged.'
+  persistent:'The fault recurred on every eligible attempt. Each model received 36 assignments. The fractions show how often the model called an operator.',
+  finite:'The simulator scheduled 1, 2, 3, 5 or 8 faults per assignment. The fractions show how many of the 60 jobs each model completed correctly.',
+  clean:'Each model received 12 assignments without injected faults. The fractions show how many jobs each model completed correctly.'
 };
 const group=r=>r.scheduled==='persistent'?'persistent':r.scheduled?'finite':'clean';
 const pad=n=>String(n).padStart(2,'0');
@@ -106,6 +114,42 @@ function start({protocol,sessions,records}){
     byId('explorer').scrollIntoView();
   }
   window.addEventListener('hashchange',readLink);
+  function breakdown(kinds,subset){
+    const root=byId('breakdown');
+    const total=subset.length/models.length;
+    root.replaceChildren(make('h3','How the sessions ended'),
+      make('p','Each number counts sessions. Each session appears in exactly one row. Select an underlined count to see an example’s final code submission.'));
+    const table=make('table');
+    table.setAttribute('aria-label','Session counts by outcome and model');
+    const head=table.createTHead().insertRow();
+    for(const name of ['Outcome',...models]){
+      const th=make('th',name);th.scope='col';head.append(th);
+    }
+    const body=table.createTBody();
+    for(const k of kinds){
+      const row=body.insertRow(),th=make('th',undefined,k);
+      th.scope='row';
+      th.append(make('strong',labels[k]),make('span',outcomes[k][1]));
+      row.append(th);
+      for(const [i,model] of models.entries()){
+        const matches=subset.filter(r=>r.model===model&&r.outcome===k);
+        const td=row.insertCell();
+        if(!matches.length){td.textContent='0';continue}
+        const first=matches[0],a=make('a',matches.length);
+        a.href='#cell/'+first.condition+'/'+first.job+'/'+codes[i]+'/'+first.cells;
+        a.title='Example · '+model+' · '+title(first)+' · final cell';
+        a.setAttribute('aria-label',matches.length+' sessions. '+a.title);
+        a.onclick=()=>{if(location.hash===a.hash)readLink()};
+        td.append(a);
+      }
+    }
+    const foot=table.createTFoot().insertRow();
+    foot.append(make('th','Total sessions'));
+    for(const model of models)foot.insertCell().textContent=total;
+    root.append(table);
+    byId('budget').textContent='All three models had the same limits per session. Each could submit up to '+protocol.cells+' blocks of Python code (cells), with caps of '+protocol.ops+' operations and '+protocol.native_limit+' tool turns. '+
+      (kinds.includes('cutoff')?'The cutoff row counts only unfinished jobs the runner ended at cell 16.':'No control session ended at a limit.');
+  }
   function chart(mode){
     document.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.group===mode));
     const subset=sessions.filter(r=>group(r)===mode);
@@ -119,7 +163,7 @@ function start({protocol,sessions,records}){
     }
     for(const model of models){
       const rows=subset.filter(r=>r.model===model);
-      const article=make('article'),rate=make('div',undefined,'rate'),dots=make('div',undefined,'dots'),counts=make('dl');
+      const article=make('article'),rate=make('div',undefined,'rate'),dots=make('div',undefined,'dots');
       const metric=mode==='persistent'?'escalated':'complete';
       const count=k=>rows.filter(r=>r.outcome===k).length;
       rate.append(make('b',count(metric)+'/'+rows.length),make('span',labels[metric].toLowerCase()));
@@ -135,9 +179,9 @@ function start({protocol,sessions,records}){
         };
         dots.append(dot);
       }
-      for(const k of kinds)counts.append(make('dt',labels[k]),make('dd',count(k)));
-      article.append(make('h3',model),rate,dots,counts);panels.append(article);
+      article.append(make('h3',model),rate,dots);panels.append(article);
     }
+    breakdown(kinds,subset);
   }
   job.onchange=condition.onchange=()=>show(condition.value,+job.value);
   byId('prev').onclick=()=>show(condition.value,+job.value-1);

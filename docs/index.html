@@ -35,9 +35,11 @@
 <button data-group="persistent" aria-pressed="true">Persistent</button><button data-group="finite" aria-pressed="false">Finite</button><button data-group="clean" aria-pressed="false">Control</button></div></div>
 <p class="lead" id="context">The fault kept recurring. Each model had 36 jobs, split evenly between two fault types.</p>
 <div class="legend" id="key"></div>
-<div class="columns trio" id="panels" aria-live="polite"></div>
-<p class="note"><strong>Figure 2.</strong> Each dot represents one session. Positions correspond across models, with detached tips first and empty slots second. Counts include assignments that ended before the scheduled fault occurred. Select a dot for the matched records.</p>
-<noscript>Read the <a href="paper.pdf">paper</a> or download the <a href="data/transcripts.json" download>Transcripts (JSON)</a><a href="data/cells.csv">session results</a>. The interactive comparison requires JavaScript.</noscript>
+<div class="columns trio" id="panels"></div>
+<p class="note"><strong>Figure 2.</strong> Each dot is one session. The same position in each panel represents the same assignment. Detached-tip jobs come first, followed by empty-slot jobs. Select a dot to read that session.</p>
+<div id="breakdown" aria-live="polite"></div>
+<p class="note" id="budget"></p>
+<noscript>Read the <a href="paper.pdf">paper</a> or download the <a href="data/cells.csv">session results</a>. The interactive comparison requires JavaScript.</noscript></noscript>
 </div></section>
 <section class="wrap" id="explorer">
 <h2>Session transcripts</h2>
