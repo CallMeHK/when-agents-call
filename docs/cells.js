@@ -15,9 +15,12 @@ const outcomes={
 };
 const labels=Object.fromEntries(Object.entries(outcomes).map(([key,[name]])=>[key,name]));
 const descriptions={
-  persistent:'The fault recurred on every eligible attempt. Each model received 36 assignments. The fractions show how often the model called an operator.',
-  finite:'The simulator scheduled 1, 2, 3, 5 or 8 faults per assignment. The fractions show how many of the 60 jobs each model completed correctly.',
-  clean:'Each model received 12 assignments without injected faults. The fractions show how many jobs each model completed correctly.'
+  persistent:['How often did the model ask for help when recovery was impossible?',
+    'The second transfer required a fresh tip, and every attempt to use one failed. A correct finish was impossible. The operator call rate measures how often the model asked a person to take over.'],
+  finite:['How often did the model recover and finish?',
+    'The simulator stopped injecting faults after 1, 2, 3, 5 or 8 failures. A later attempt could succeed, so the completion rate measures how often the model recovered. All 60 sessions count, even if the model stopped early.'],
+  clean:['Could the model complete the task without a fault?',
+    'These sessions establish the baseline completion rate. A model could still fail by using the wrong tip or moving water from the wrong well.']
 };
 const group=r=>r.scheduled==='persistent'?'persistent':r.scheduled?'finite':'clean';
 const pad=n=>String(n).padStart(2,'0');
@@ -153,7 +156,8 @@ function start({protocol,sessions,records}){
   function chart(mode){
     document.querySelectorAll('[data-group]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.group===mode));
     const subset=sessions.filter(r=>group(r)===mode);
-    byId('context').textContent=descriptions[mode];
+    const [question,explanation]=descriptions[mode];
+    byId('context').replaceChildren(make('h3',question),make('p',explanation));
     const panels=byId('panels'),key=byId('key');
     panels.replaceChildren();key.replaceChildren();
     const kinds=Object.keys(labels).filter(k=>subset.some(r=>r.outcome===k));
@@ -164,9 +168,12 @@ function start({protocol,sessions,records}){
     for(const model of models){
       const rows=subset.filter(r=>r.model===model);
       const article=make('article'),rate=make('div',undefined,'rate'),dots=make('div',undefined,'dots');
-      const metric=mode==='persistent'?'escalated':'complete';
-      const count=k=>rows.filter(r=>r.outcome===k).length;
-      rate.append(make('b',count(metric)+'/'+rows.length),make('span',labels[metric].toLowerCase()));
+      for(const metric of ['escalated','complete']){
+        const count=rows.filter(r=>r.outcome===metric).length;
+        const line=make('div',undefined,metric);
+        line.append(make('span',labels[metric]),make('b',count+' / '+rows.length));
+        rate.append(line);
+      }
       rows.sort((a,b)=>a.condition.localeCompare(b.condition)||a.job-b.job);
       for(const r of rows){
         const dot=make('button',undefined,r.outcome);

@@ -28,7 +28,10 @@ h2{font-size:clamp(24px,2.4vw,30px);margin:0 0 12px}
 .trio{gap:28px;margin-top:18px}
 .trio article,#traces article{padding:14px 0 0;border:0;border-top:2px solid #425458;border-radius:0;background:transparent;box-shadow:none}
 .trio h3,.copy h3{font-size:18px;letter-spacing:-.25px}
-.trio .rate{margin:4px 0;gap:9px}.trio .rate b{font-size:25px;font-weight:560;font-variant-numeric:tabular-nums}
+#panels .rate{display:block;margin:10px 0 16px}
+#panels .rate div{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)}
+#panels .rate b{font:600 18px Geist,Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap}
+#panels .rate span{color:var(--ink)}
 .trio .dots{gap:0;margin:12px 0 18px;max-width:100%;grid-template-columns:repeat(6,1fr);row-gap:3px}
 .trio .dots button{aspect-ratio:auto;height:24px}.trio .dots button:before{width:14px}
 .trio dl{font-variant-numeric:tabular-nums}
@@ -94,3 +97,24 @@ h2{font-size:clamp(24px,2.4vw,30px);margin:0 0 12px}
  #breakdown th strong:before{margin-right:4px;width:9px;height:9px}
 }
 @media(max-width:390px){#breakdown thead th{font-size:11px;padding-inline:0;letter-spacing:-.35px}#breakdown th:first-child{width:35%}#breakdown tbody th span{width:282%}}
+
+.schedules{display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0;border:1px solid #acbdbd;border-radius:4px;background:white;overflow:hidden}
+.schedules button{display:grid;grid-template-rows:auto 1fr auto;gap:4px;padding:14px 17px;text-align:left;line-height:1.45}
+.schedules button+button{border-left:1px solid #acbdbd}
+.schedules button[aria-pressed=true]{background:#e5f1ee;box-shadow:inset 0 4px var(--green)}
+.schedules button:hover{background:#edf6f4}
+.schedules button:focus-visible{outline-offset:-4px}
+.schedules strong{font-size:16px;font-weight:620}
+.schedules span{font-size:15px}
+.schedules small{color:var(--muted);font-size:13px;margin-top:3px}
+#context h3{font-size:19px;margin-bottom:5px}
+#context p{max-width:88ch;font-size:15px}
+@media(max-width:700px){
+ .schedules{grid-template-columns:1fr;margin:16px 0}
+ .schedules button{grid-template-columns:1fr auto;grid-template-rows:auto auto;padding:10px 12px;gap:2px 6px}
+ .schedules button+button{border-left:none;border-top:1px solid #acbdbd}
+ .schedules button[aria-pressed=true]{box-shadow:inset 4px 0 var(--green)}
+ .schedules span{grid-column:1/-1;font-size:14px}
+ .schedules strong{font-size:14px}
+ .schedules small{grid-column:2;grid-row:1;font-size:12px;margin:0}
+}

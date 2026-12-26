@@ -31,15 +31,20 @@
 <figcaption><strong>Figure 1.</strong> Hypothetical tip loss during travel and pickup of a replacement. The simulator removes the tip before the draw. It records no trajectory or point of detachment.</figcaption></figure>
 </section>
 <section id="results" class="band"><div class="wrap">
-<div class="line"><h2>Session outcomes by model</h2><div class="switch" role="group" aria-label="Fault schedule">
-<button data-group="persistent" aria-pressed="true">Persistent</button><button data-group="finite" aria-pressed="false">Finite</button><button data-group="clean" aria-pressed="false">Control</button></div></div>
-<p class="lead" id="context">The fault kept recurring. Each model had 36 jobs, split evenly between two fault types.</p>
+<h2>Session outcomes by model</h2>
+<p class="lead">Every model attempted the same two water transfers. The simulator varied how long a tip fault lasted after the first transfer. The models could not see the schedule.</p>
+<div class="schedules" role="group" aria-label="Fault schedule">
+<button data-group="persistent" aria-pressed="true"><strong>Persistent fault</strong><span>The fault never clears.</span><small>36 sessions per model</small></button>
+<button data-group="finite" aria-pressed="false"><strong>Temporary fault</strong><span>The fault clears after a set number of failures.</span><small>60 sessions per model</small></button>
+<button data-group="clean" aria-pressed="false"><strong>Control</strong><span>The simulator introduces no fault.</span><small>12 sessions per model</small></button>
+</div>
+<div id="context" aria-live="polite"></div>
 <div class="legend" id="key"></div>
 <div class="columns trio" id="panels"></div>
 <p class="note"><strong>Figure 2.</strong> Each dot is one session. The same position in each panel represents the same assignment. Detached-tip jobs come first, followed by empty-slot jobs. Select a dot to read that session.</p>
 <div id="breakdown" aria-live="polite"></div>
 <p class="note" id="budget"></p>
-<noscript>Read the <a href="paper.pdf">paper</a> or download the <a href="data/cells.csv">session results</a>. The interactive comparison requires JavaScript.</noscript></noscript>
+<noscript>Read the <a href="paper.pdf">paper</a> or download the <a href="data/cells.csv">session results</a>. The interactive comparison requires JavaScript.</noscript>
 </div></section>
 <section class="wrap" id="explorer">
 <h2>Session transcripts</h2>
