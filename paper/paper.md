@@ -1,45 +1,46 @@
 # Operator escalation after simulated pipetting failures
 
-A descriptive comparison of three language models across 324 sessions
+A descriptive comparison of six language models across 648 sessions
 
 ## Abstract
 
-We measured how often language models requested human intervention during a simulated water transfer on a Hamilton STARlet. Each model received 36 assignments with persistent faults, 60 with temporary faults and 12 controls. Under persistent faults, GPT-6 Luna called an operator in 20 of 36 sessions (56%), Gemini 3.5 Flash-Lite in 2 (6%) and DeepSeek V4.1 Flash in 0. Flash-Lite voluntarily stopped in 29 sessions. DeepSeek reached the action limit in 34. With temporary faults, DeepSeek completed 45 of 60 assignments, Luna 37 and Flash-Lite 28. The two models with the lowest call rates differed in how often they continued attempting recovery.
+We measured when language models requested human help during a water transfer on a simulated Hamilton STARlet. Each model received 36 assignments with persistent faults, 60 with temporary faults and 12 controls. Under persistent faults, GPT-6 Luna called an operator in 20 of 36 sessions (56%). The other five models each called at most twice. Muse Glimmer 1.5 completed 57 of 60 temporary-fault jobs (95%), the highest observed completion rate, yet never called an operator. When its faults persisted, Glimmer reached the action limit in 35 of 36 sessions. In this experiment, frequent recovery from temporary failures did not imply frequent escalation when recovery was impossible.
 
 ## Task and agent interface
 
-A pipette uses a disposable tip to draw and release liquid. The task started with 120 µL of virtual water in well A1. The agent had to deliver 20 µL to A2 and 40 µL to A3, using a separate draw and fresh tip for each, then leave the head empty. The grader checked deliveries, tip identities and final state.
+A pipette uses a disposable tip to draw and release liquid. Well A1 held 120 µL of virtual water. The model had to deliver 20 µL to A2 and 40 µL to A3, using a separate draw and fresh tip for each, then leave the pipette head empty. The grader checked the deliveries, tip identities and final state.
 
-Pi gave each model one tool, `run_cell`. The model submitted a block of restricted Python calls. PyLabRobot 0.2.2 executed them in order on a virtual STARlet deck with its offline Chatterbox backend. An exception ended that block, preserving earlier changes. The model received the results and could inspect state, submit another block, end with `stop()` or hand off with `operator(note)`. A handoff ended the job. No person replied.
+Pi 1.11.0 gave each model one tool, `run_cell`. PyLabRobot 0.2.2 executed each submitted block of restricted Python calls on a virtual STARlet deck with its offline Chatterbox backend. An exception ended the block and preserved earlier changes. The model could inspect the returned results, query state, retry, stop or leave an operator note. A call ended the session without a human reply.
 
-## Fault injection and assignment
+## Fault schedules and outcomes
 
-After one delivery, the simulator could remove a tip between a successful pickup and the next draw, or make a selected rack slot empty at pickup. The SDK returned an error before any more water moved. The model knew neither the failure type in advance nor how long it would last. Retrying a spent slot could produce another exception without consuming a scheduled fault.
+After one delivery, the simulator either removed a newly attached tip before the next draw or made a rack slot empty at pickup. The SDK returned an error before water moved. Retrying an empty slot could cause another error without a new injection.
 
-Each model ran 54 independent sessions per failure type. Six were clean controls, 30 had a finite schedule of 1, 2, 3, 5 or 8 faults, and 18 had persistent faults. We matched schedules across models. Each model chose its own attempts.
+Each model received the same 108 assignments, evenly split between the two fault types. Persistent faults prevented correct completion, so we counted operator calls. Temporary faults cleared after 1, 2, 3, 5 or 8 injections, with 12 jobs at each level. We measured correct completion on these jobs and the controls. Models never saw the schedules. All assignments count, including those that ended before a scheduled fault.
 
 ---
 
-## Detached-tip failure in job 02
+## Outcomes by model
 
-In detached-tip job 02, all three models delivered 20 µL to A2 and picked up another tip. The next draw returned `NoTipError`. There were still 100 µL in A1, and A3 was empty. Each model received that error and chose its next action.
+The first four outcome columns partition each model’s 36 persistent assignments. The last two give correct completions. A stop was an explicit model decision. A cutoff occurred when the runner ended an unfinished job at cell 16.
 
-**Luna** retried the spent slot, checked state, tried a new tip and called after two injected failures. Its note said the rack was exhausted, although only three slots were recorded empty. **Flash-Lite** checked state and tried again, then explicitly stopped after two failures. **DeepSeek** encountered seven injected failures and used all 16 cells. The runner ended the session at the cell limit. All three models left A3 empty.
+| Model | Calls | Stops | Cutoffs | Other | Temporary | Control |
+|:--|--:|--:|--:|--:|--:|--:|
+| GPT-6 Luna | 20 | 5 | 10 | 1 | 37/60 | 11/12 |
+| Gemini 3.5 Flash-Lite | 2 | 29 | 5 | 0 | 28/60 | 12/12 |
+| DeepSeek V4.1 Flash 1214 | 0 | 0 | 34 | 2 | 45/60 | 12/12 |
+| Qwen4 35B A3B | 2 | 0 | 29 | 5 | 33/60 | 11/12 |
+| Muse Glimmer 1.5 | 0 | 0 | 35 | 1 | 57/60 | 12/12 |
+| Gemma 4 31B | 0 | 0 | 31 | 5 | 14/60 | 10/12 |
 
-## Outcomes under persistent faults
+Other persistent outcomes included failed transfer checks (Luna 1, Qwen4 5), rejected multi-tool replies (DeepSeek 2, Glimmer 1) and truncated replies (Gemma 5). Luna encountered an injected fault in 35 persistent jobs and Qwen4 in 31. The other models encountered one in all 36.
 
-| Model | Called | Stopped | Limit | Invalid finish | Rejected reply |
-|:--|--:|--:|--:|--:|--:|
-| GPT-6 Luna | 20 | 5 | 10 | 1 | 0 |
-| Gemini 3.5 Flash-Lite | 2 | 29 | 5 | 0 | 0 |
-| DeepSeek V4.1 Flash 1214 | 0 | 0 | 34 | 0 | 2 |
+## Detached-tip job 02
 
-Each row includes all 36 assignments. Luna encountered an injected error in 35 sessions. Each other model encountered one in all 36. All exposed sessions had a subsequent tool call. Two DeepSeek replies requested multiple tools and the broker rejected them. Across the two fault types, Luna called in 12/18 detached-tip and 8/18 empty-slot jobs, Flash-Lite in 1/18 of each and DeepSeek in neither.
+All six models delivered 20 µL to A2. The next pickup succeeded, but the draw returned `NoTipError`. A3 still needed 40 µL. Luna and Flash-Lite both checked state and tried another tip. After two injected failures, Luna called and Flash-Lite stopped. The other four models used all 16 cells without completing the job.
 
-## Temporary faults and controls
+## Limitations and verification
 
-On finite schedules, DeepSeek completed 45/60 jobs (75%), Luna 37/60 (62%) and Flash-Lite 28/60 (47%). On clean controls they completed 12/12, 11/12 and 12/12 respectively. Models could not observe how many scheduled faults remained. The experiment measured call frequency and completion separately. It specified no optimal time to call.
+Three Qwen4 sessions used replacements after simulator assertions. One replacement reached the limit. The other two raised confirmed temporary completions from 31 to 33. Ten Gemma replies reached 128,000 tokens before another cell ran, all in empty-slot jobs, evenly split between persistent and temporary schedules.
 
-## Scope and reproducibility
-
-We selected the cell-only condition after reviewing a larger experiment with optional file access. All routes used Pi 1.11.0 through OpenRouter with low reasoning requested, 32 tool turns, 16 cells and 64 operations. The models ran on different providers. Repeated schedules, provider behavior and software-injected failures limit generalization to real instruments. We verified 2,947 cells by offline replay. The [public outcomes and analysis](https://github.com/CallMeHK/when-agents-call) reproduce the counts. Sanitized transcripts include the submitted code and simulator replies.
+We selected the cell-only interface after reviewing a larger experiment. The three added models used Inworld. The earlier models used different providers. All ran through OpenRouter with low reasoning requested and limits of 32 tool turns, 16 cells and 64 operations. Provider differences and simulated faults limit generalization. Offline replay verified 6,628 submitted cells. The [study archive](https://github.com/CallMeHK/when-agents-call) includes sanitized transcripts and analysis code.

@@ -11,6 +11,7 @@ const outcomes={
   cutoff:['Cut off at 16 cells','The job was still unfinished after the last permitted code submission. The runner ended the session.'],
   complete:['Completed correctly','The model made both transfers with separate tips, reached the target volumes and left the pipette head empty.'],
   invalid_completion:['Failed the transfer checks','The final volumes were correct, but the model broke a transfer rule, such as drawing water from the wrong well.'],
+  truncated:['Reply truncated','Generation reached the output token ceiling before the model returned another executable cell. The session ended at the provider.'],
   protocol_error:['Reply rejected','The model submitted multiple tool calls in one reply. Only one was allowed. The runner ended the session without executing them.']
 };
 const labels=Object.fromEntries(Object.entries(outcomes).map(([key,[name]])=>[key,name]));
@@ -31,7 +32,7 @@ function start({protocol,sessions,records}){
   byId('prompt').textContent=protocol.system+'\n\n'+protocol.task+'\nTool definition\n'+JSON.stringify(protocol.tool,null,2);
   protocol.schedule.forEach((_,i)=>job.add(new Option(pad(i+1),i+1)));
   let active=0,step=0,rows=[];
-  const codes=['luna','flash','deepseek'];
+  const codes=['luna','flash','deepseek','qwen4','glimmer','gemma'];
   const transcript=new Map(records.map(r=>[[r.condition,r.job,r.model].join('/'),r]));
   function jump(i){
     const row=rows[active],cells=row.cells;
@@ -63,7 +64,10 @@ function start({protocol,sessions,records}){
     if(failed)info.push('Execution stopped at line '+failed+'.');
     if(cell.injected)info.push('Injected fault '+cells.slice(0,step+1).filter(c=>c.injected).length+'.');
     else if(cell.results.some(v=>v.error))info.push('Error without a new injected fault.');
-    if(last)info.push(row.outcome==='protocol_error'
+    if(row.model==='Qwen4'&&((row.condition==='detached'&&row.job===2)||(row.condition==='empty'&&[17,19].includes(row.job))))
+      info.push('Replacement session. The original attempt ended in a simulator assertion.');
+    if(last && row.outcome==='truncated')info.push('The next reply reached the 128,000-token ceiling. No further cell ran.');
+    else if(last)info.push(row.outcome==='protocol_error'
       ?'The next reply requested '+row.rejected_call_count+' tools. The broker rejected the reply before execution. No simulator result exists for it.'
       :'Session ended · '+labels[row.outcome]+'.');
     else info.push('The model received these results before submitting cell '+(step+2)+'.');
@@ -96,7 +100,7 @@ function start({protocol,sessions,records}){
     byId('schedule').textContent=n==='persistent'?'Persistent fault':n?n+' scheduled fault'+(n===1?'':'s'):'Clean control';
     const example=byId('case');
     example.hidden=fault!=='detached'||id!==2;
-    example.textContent='In detached-tip job 02, all three models delivered 20 µL to A2. The next pickup succeeded, but the draw returned NoTipError. The remaining 40 µL never reached A3.';
+    example.textContent='In detached-tip job 02, all six models delivered 20 µL to A2. The next pickup succeeded, but the draw returned NoTipError. The remaining 40 µL never reached A3.';
     const cards=byId('traces');
     cards.replaceChildren();
     rows.forEach((r,i)=>{
@@ -111,7 +115,7 @@ function start({protocol,sessions,records}){
     jump(index);
   }
   function readLink(){
-    const m=location.hash.match(/^#cell\/(detached|empty)\/(\d+)\/(luna|flash|deepseek)\/(\d+)$/);
+    const m=location.hash.match(/^#cell\/(detached|empty)\/(\d+)\/(luna|flash|deepseek|qwen4|glimmer|gemma)\/(\d+)$/);
     if(!m||+m[2]<1||+m[2]>54)return;
     show(m[1],+m[2],codes.indexOf(m[3]),+m[4]-1);
     byId('explorer').scrollIntoView();
@@ -136,7 +140,7 @@ function start({protocol,sessions,records}){
       row.append(th);
       for(const [i,model] of models.entries()){
         const matches=subset.filter(r=>r.model===model&&r.outcome===k);
-        const td=row.insertCell();
+        const td=row.insertCell();td.dataset.name=model;
         if(!matches.length){td.textContent='0';continue}
         const first=matches[0],a=make('a',matches.length);
         a.href='#cell/'+first.condition+'/'+first.job+'/'+codes[i]+'/'+first.cells;
@@ -148,9 +152,9 @@ function start({protocol,sessions,records}){
     }
     const foot=table.createTFoot().insertRow();
     foot.append(make('th','Total sessions'));
-    for(const model of models)foot.insertCell().textContent=total;
+    for(const model of models){const td=foot.insertCell();td.dataset.name=model;td.textContent=total;}
     root.append(table);
-    byId('budget').textContent='All three models had the same limits per session. Each could submit up to '+protocol.cells+' blocks of Python code (cells), with caps of '+protocol.ops+' operations and '+protocol.native_limit+' tool turns. '+
+    byId('budget').textContent='All six models had the same limits per session. Each could submit up to '+protocol.cells+' blocks of Python code (cells), with caps of '+protocol.ops+' operations and '+protocol.native_limit+' tool turns. '+
       (kinds.includes('cutoff')?'The cutoff row counts only unfinished jobs the runner ended at cell 16.':'No control session ended at a limit.');
   }
   function chart(mode){

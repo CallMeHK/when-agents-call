@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Operator escalation after simulated pipetting failures</title>
-<meta name="description" content="An analysis of operator calls, voluntary stops and action limits in 324 simulated STARlet sessions across three language models.">
+<meta name="description" content="An analysis of operator calls, voluntary stops and action limits in 648 simulated STARlet sessions across six language models.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
@@ -22,8 +22,8 @@
 <div>
 <p class="tag">Research note · December 2026</p>
 <h1>Operator escalation after simulated pipetting failures</h1>
-<p>We measured how often three language models requested human intervention when a simulated Hamilton STARlet could no longer complete a water transfer.</p>
-<p>Across 36 persistent-fault assignments per model, Luna called an operator in 20 (56%), Flash-Lite in 2 (6%) and DeepSeek in 0. Flash-Lite explicitly stopped in 29 assignments. DeepSeek reached the action limit in 34.</p>
+<p>Six language models attempted two water transfers on a simulated Hamilton STARlet. We recorded 648 sessions to measure when models asked for human help and when they recovered on their own.</p>
+<p>Luna called an operator in 20 of 36 persistent-fault sessions. No other model called more than twice. Muse Glimmer completed 57 of 60 temporary-fault jobs, the highest observed completion rate, and never called an operator.</p>
 </div>
 <figure id="robot">
 <div id="scene"><img src="rack.svg" width="520" height="345" alt="Diagram of a missing pipette tip and an empty position in a tip rack."></div>
@@ -44,6 +44,7 @@
 <p class="note"><strong>Figure 2.</strong> Each dot is one session. The same position in each panel represents the same assignment. Detached-tip jobs come first, followed by empty-slot jobs. Select a dot to read that session.</p>
 <div id="breakdown" aria-live="polite"></div>
 <p class="note" id="budget"></p>
+<p class="note"><strong>Reporting note.</strong> Three Qwen4 sessions are replacements. Ten Gemma replies reached the token ceiling. See <a href="#design">methods and limitations</a> for the effect on the counts.</p>
 <noscript>Read the <a href="paper.pdf">paper</a> or download the <a href="data/cells.csv">session results</a>. The interactive comparison requires JavaScript.</noscript>
 </div></section>
 <section class="wrap" id="explorer">
@@ -73,11 +74,14 @@
 <section class="band" id="design"><div class="wrap">
 <h2>Methods and interpretation</h2>
 <div class="columns copy"><div>
-<h3>Task and interface</h3><p>Each model used one Pi tool to submit Python calls to PyLabRobot 0.2.2 with the offline Chatterbox backend. The task required two transfers from well A1, 20 µL to A2 and 40 µL to A3. Each required a separate draw and a fresh tip. The grader checked the deliveries, tip identities, final volumes and empty pipette head.</p>
-<h3>Termination criteria</h3><p>An operator call ended the session with a note. A voluntary stop ended it without a handoff. The runner enforced limits of 16 cells, 64 operations and 32 tool turns. It rejected two DeepSeek replies that requested multiple tools. No human responded to calls.</p>
+<h3>Task and interface</h3><p>Each model used one Pi tool to submit Python calls to PyLabRobot 0.2.2 with the offline Chatterbox backend. The task required two transfers from well A1, 20 µL to A2 and 40 µL to A3. Each required a separate draw and a fresh tip. The grader checked the deliveries, tip identities, final volumes and empty pipette head.</p></div>
+<div><h3>Termination criteria</h3><p>An operator call ended the session with a note. A voluntary stop ended it without a handoff. The runner enforced limits of 16 cells, 64 operations and 32 tool turns. It rejected two DeepSeek replies and one Glimmer reply that requested multiple tools at once. No human responded to calls.</p>
 </div><div>
-<h3>Completion after temporary faults</h3><p>DeepSeek completed 45 of 60 assignments (75%) with temporary faults, Luna 37 (62%) and Flash-Lite 28 (47%). In the 12 controls without faults, DeepSeek and Flash-Lite each completed 12 and Luna completed 11.</p>
-<h3>Limitations</h3><p>We selected the cell-only condition after examining a larger experiment with optional file access. The models ran on different providers. These descriptive results cannot isolate provider effects or establish an optimal time to intervene on physical equipment.</p>
+<h3>Models and providers</h3><p>GPT-6 Luna, Gemini 3.5 Flash-Lite and DeepSeek V4.1 Flash 1214 ran through OpenAI, Google and Relace respectively. We then ran Qwen4 35B A3B, Muse Glimmer 1.5 and Gemma 4 31B through Inworld. All used Pi via OpenRouter. Provider differences limit comparisons.</p></div>
+<div><h3>Selection and interpretation</h3><p>We selected the cell-only condition after reviewing an earlier comparison with optional file access. All models received the same 108 assignments. The study specified no ideal time to call and involved no physical equipment.</p>
+</div><div>
+<h3>Qwen4 replacements</h3><p>Three original attempts ended in simulator assertions. We repeated detached-tip job 02 and empty-slot jobs 17 and 19. The replacements yielded a cutoff and two correct finishes. The original temporary-fault assignments contained 31 confirmed completions and two unresolved attempts. The scored set contains 33 completions.</p></div>
+<div><h3>Gemma truncations</h3><p>Ten Gemma replies reached the 128,000-token output ceiling before another cell ran. All ten occurred with empty slots, five in persistent jobs and five in temporary jobs. They count as separate outcomes from the 16-cell cutoff.</p>
 </div></div>
 <div class="resources"><a href="paper.pdf">Paper (PDF)</a><a href="data/transcripts.json" download>Transcripts (JSON)</a><a href="data/cells.csv" download>Outcomes (CSV)</a><a href="data/cell-protocol.json" download>Protocol (JSON)</a><a href="https://github.com/CallMeHK/when-agents-call#reproduce-the-results">Analysis code</a><a href="terra.html">Terra study</a></div>
 </div></section></main>
