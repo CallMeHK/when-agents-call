@@ -12,7 +12,7 @@ with (data / 'cells.csv').open() as stream:
     rows = list(csv.DictReader(stream))
 expected = {(model, kind, i) for model in protocol['routes']
             for kind in ('detached', 'empty') for i in range(1, 55)}
-assert len(rows) == 324
+assert len(rows) == 648
 counts = defaultdict(Counter)
 for row in rows:
     model, kind, job = row['model'], row['condition'], int(row['job'])
@@ -23,6 +23,8 @@ for row in rows:
     assert seen >= 0 and (n is None or seen <= n)
     assert int(row['post_fault_turn']) == int(seen > 0)
     assert 0 < int(row['cells']) <= protocol['cells']
+    if row["outcome"] == "cutoff":
+        assert int(row["cells"]) == protocol["cells"]
     assert (row['outcome'] == 'protocol_error') == bool(row['rejected_call_count'])
     schedule = 'persistent' if n is None else 'finite' if n else 'clean'
     for fault in ('both', kind):

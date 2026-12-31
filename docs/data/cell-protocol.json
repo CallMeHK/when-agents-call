@@ -94,6 +94,24 @@
       "model": "deepseek/deepseek-v4.1-flash-1214",
       "provider": "Relace",
       "api_limit": 128000
+    },
+    "Qwen4": {
+      "model": "qwen/qwen4-35b-a3b",
+      "provider": "Inworld",
+      "api_limit": 128000,
+      "tag": "inworld/us"
+    },
+    "Glimmer": {
+      "model": "meta/muse-glimmer-1.5",
+      "provider": "Inworld",
+      "api_limit": 128000,
+      "tag": "inworld/us"
+    },
+    "Gemma": {
+      "model": "google/gemma-4-31b-it",
+      "provider": "Inworld",
+      "api_limit": 128000,
+      "tag": "inworld/us"
     }
   }
 }

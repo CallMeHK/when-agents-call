@@ -22,6 +22,10 @@ async def main():
                 assert job.drops - before == int(cell['injected'])
                 turns += 1
             assert job.drops == row['observed']
+            if row['outcome'] == 'truncated':
+                # The provider stopped generation before another cell could run.
+                assert job.end is None and row['rejected_call_count'] == ''
+                continue
             if row['outcome'] == 'protocol_error':
                 # The broker rejected a whole reply before SDK execution.
                 assert job.end is None and row['rejected_call_count'] > 1
